@@ -24,22 +24,22 @@ export function NewAuditForm({ sites, versions, auditors, defaultLead }: Props) 
         <input type="hidden" name="leadAuditor" value={leadAuditor ?? ""} />
         <input type="hidden" name="auditors" value={team ?? ""} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Audit title" className="sm:col-span-2">
+          <Field label="Audit Title" className="sm:col-span-2">
             <Input name="title" required placeholder="e.g. Q1 2027 FAP Audit" />
           </Field>
           <Field label="Period">
             <Input name="period" placeholder="e.g. Q1 2027" />
           </Field>
-          <Field label="Start date">
+          <Field label="Start Date">
             <Input name="startDate" type="date" />
           </Field>
-          <Field label="Lead auditor">
+          <Field label="Lead Auditor">
             <PersonPicker mode="single" people={auditors} value={leadAuditor} onChange={setLeadAuditor} />
           </Field>
-          <Field label="Audit team" className="sm:col-span-2">
+          <Field label="Audit Team" className="sm:col-span-2">
             <PersonPicker mode="multi" people={auditors} value={team} onChange={setTeam} />
           </Field>
-          <Field label="Protocol version" className="sm:col-span-2">
+          <Field label="Protocol Version" className="sm:col-span-2">
             <Select name="protocolVersionId" defaultValue={versions.find((v) => v.isActive)?.id}>
               {versions.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -50,7 +50,7 @@ export function NewAuditForm({ sites, versions, auditors, defaultLead }: Props) 
           </Field>
         </div>
         <fieldset>
-          <legend className="text-xs font-medium text-slate-600">Posts to audit</legend>
+          <legend className="text-xs font-medium text-slate-600">Posts to Audit</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {sites
               .filter((s) => s.active)
@@ -72,7 +72,7 @@ export function NewAuditForm({ sites, versions, auditors, defaultLead }: Props) 
           <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>
         ) : null}
         <Button type="submit" disabled={pending}>
-          {pending ? "Creating…" : "Create audit"}
+          {pending ? "Creating…" : "Create Audit"}
         </Button>
       </form>
     </Card>

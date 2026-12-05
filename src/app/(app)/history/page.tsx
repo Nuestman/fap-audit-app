@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button, ButtonLink, EmptyState, Field, PageHeader, Select } from "@/components/ui";
 import { CHANGE_ENTITIES, listChangeEvents } from "@/lib/audit/change-log";
+import { toTitleCase } from "@/lib/utils";
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
@@ -38,7 +39,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
     <div>
       <PageHeader
         breadcrumb={<Link href="/settings">Settings</Link>}
-        title="Change history"
+        title="Change History"
         description={`${total} recorded change${total === 1 ? "" : "s"}. Tracks edits to audit data; not included in Excel/Word exports.`}
       />
 
@@ -48,7 +49,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
             <option value="">All</option>
             {CHANGE_ENTITIES.map((e) => (
               <option key={e} value={e}>
-                {e}
+                {toTitleCase(e.replaceAll("_", " "))}
               </option>
             ))}
           </Select>
@@ -95,7 +96,9 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
                 <ul className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-xs">
                   {Object.entries(ev.changes).map(([field, change]) => (
                     <li key={field} className="grid gap-1 sm:grid-cols-[8rem_1fr_1fr]">
-                      <span className="font-semibold text-slate-700">{field}</span>
+                      <span className="font-semibold text-slate-700">
+                        {toTitleCase(field.replaceAll("_", " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2"))}
+                      </span>
                       <span className="rounded bg-slate-50 px-2 py-1 text-slate-500">
                         {formatValue(change.from)}
                       </span>

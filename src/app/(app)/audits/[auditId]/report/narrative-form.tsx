@@ -16,7 +16,7 @@ type Narrative = {
 const FIELDS: { key: keyof Narrative; label: string; hint: string; rows: number }[] = [
   {
     key: "executiveSummary",
-    label: "Executive summary",
+    label: "Executive Summary",
     hint: "Purpose, overall result, the most serious risks and the key recommendations.",
     rows: 8,
   },
@@ -34,7 +34,7 @@ const FIELDS: { key: keyof Narrative; label: string; hint: string; rows: number 
   },
   {
     key: "conclusion",
-    label: "Overall conclusion",
+    label: "Overall Conclusion",
     hint: "Answer the central question across all posts.",
     rows: 6,
   },
@@ -47,7 +47,7 @@ export function NarrativeForm({ auditId, initial }: { auditId: number; initial: 
   return (
     <Card className="p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-brand-accent">Report narrative</h2>
+        <h2 className="text-sm font-semibold text-brand-accent">Report Narrative</h2>
         <SaveIndicator status={status} />
       </div>
       <div className="space-y-4">

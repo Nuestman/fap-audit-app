@@ -8,17 +8,17 @@ import type { ActionStatus, Answer, Classification, OverallStatus } from "@/db/s
 
 export const MAIN_HEADERS = [
   "ID",
-  "Audit criterion",
+  "Audit Criterion",
   "Response",
   "Evidence",
   "Finding",
   "Classification",
   "Risk",
-  "Corrective action",
+  "Corrective Action",
   "Owner",
-  "Target date",
+  "Target Date",
   "Status",
-  "Original auditor note",
+  "Original Auditor Note",
 ];
 
 /** Matches criterion IDs such as "A1.2" or "G1.15". */
@@ -26,11 +26,11 @@ export const CRITERION_ID = /^[A-Z]\d+\.\d+$/;
 
 export const ANSWER_CELLS = ["Yes", "No", "N/A"];
 export const CLASSIFICATION_CELLS = ["Major NC", "Minor NC", "OFI", "OBS", "C"];
-export const STATUS_CELLS = ["Open", "In progress", "Closed"];
+export const STATUS_CELLS = ["Open", "In Progress", "Closed"];
 export const OVERALL_CELLS = [
   "Satisfactory",
-  "Satisfactory with improvements required",
-  "Unsatisfactory - immediate action required",
+  "Satisfactory with Improvements Required",
+  "Unsatisfactory - Immediate Action Required",
 ];
 
 export function answerCell(a: Answer | null): string | null {
@@ -74,7 +74,7 @@ export function statusCell(s: ActionStatus): string {
     case "open":
       return "Open";
     case "in_progress":
-      return "In progress";
+      return "In Progress";
     case "closed":
       return "Closed";
     default: {

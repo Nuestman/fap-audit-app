@@ -74,14 +74,14 @@ export default async function AuditActionsPage({
   return (
     <div>
       <PageHeader
-        title="Corrective actions"
+        title="Corrective Actions"
         description={`${openCount} open of ${all.length} · ${overdueCount} overdue. Edits save automatically.`}
       />
 
       <form className="mb-6 grid gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-200 sm:grid-cols-5 sm:items-end">
         <Field label="Post">
           <Select name="site" defaultValue={filters.site}>
-            <option value="">All posts</option>
+            <option value="">All Posts</option>
             {sites.map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -101,7 +101,7 @@ export default async function AuditActionsPage({
         </Field>
         <Field label="Status">
           <Select name="status" defaultValue={filters.status}>
-            <option value="unclosed">Open or in progress</option>
+            <option value="unclosed">Open or in Progress</option>
             <option value="all">All</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -112,7 +112,7 @@ export default async function AuditActionsPage({
         </Field>
         <label className="flex items-center gap-2 pb-2 text-sm text-slate-700">
           <input type="checkbox" name="overdue" value="1" defaultChecked={filters.overdue} />
-          Overdue only
+          Overdue Only
         </label>
         <div className="flex gap-2">
           <Button type="submit">Filter</Button>

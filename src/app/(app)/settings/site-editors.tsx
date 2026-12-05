@@ -56,7 +56,7 @@ export function NewSiteForm() {
         <Input name="location" />
       </Field>
       <Button type="submit" disabled={pending}>
-        Add post
+        Add Post
       </Button>
       {result?.error ? <p className="text-sm text-red-700 sm:col-span-4">{result.error}</p> : null}
     </form>

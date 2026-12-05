@@ -191,13 +191,13 @@ export default async function PostSectionPage({ params }: Props) {
       <div className="space-y-6">
         <section className="space-y-3">
           <div>
-            <h2 className="text-lg font-semibold text-brand-accent">H1. Findings not covered by a checklist item</h2>
+            <h2 className="text-lg font-semibold text-brand-accent">H1. Findings Not Covered by a Checklist Item</h2>
             <p className="text-sm text-slate-500">Opportunities for improvement or non-conformities with no matching criterion.</p>
           </div>
           <ExtraFindingsEditor auditPostId={post.id} kind="h1" initial={extras("h1")} people={owners} />
         </section>
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-brand-accent">H2. Good practices deserving recognition</h2>
+          <h2 className="text-lg font-semibold text-brand-accent">H2. Good Practices Deserving Recognition</h2>
           <GoodPracticesEditor
             auditPostId={post.id}
             initial={ws.practices.map((p) => ({
@@ -211,7 +211,7 @@ export default async function PostSectionPage({ params }: Props) {
         </section>
         <section className="space-y-3">
           <div>
-            <h2 className="text-lg font-semibold text-brand-accent">H3. Other issues requiring resolution</h2>
+            <h2 className="text-lg font-semibold text-brand-accent">H3. Other Issues Requiring Resolution</h2>
             <p className="text-sm text-slate-500">Facilities, staff welfare, fire safety and similar issues.</p>
           </div>
           <ExtraFindingsEditor auditPostId={post.id} kind="h3" initial={extras("h3")} people={owners} />
@@ -261,7 +261,7 @@ export default async function PostSectionPage({ params }: Props) {
     body = (
       <div className="space-y-4">
         <Card className="p-4">
-          <h3 className="mb-3 text-sm font-semibold text-brand-accent">I1. Summary of findings by risk</h3>
+          <h3 className="mb-3 text-sm font-semibold text-brand-accent">I1. Summary of Findings by Risk</h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {RISKS.map((r) => (
               <div key={r} className="rounded-lg bg-slate-50 p-3 text-center">
@@ -270,7 +270,7 @@ export default async function PostSectionPage({ params }: Props) {
               </div>
             ))}
             <div className="rounded-lg bg-slate-50 p-3 text-center">
-              <span className="text-xs font-semibold text-emerald-800">Good practices</span>
+              <span className="text-xs font-semibold text-emerald-800">Good Practices</span>
               <p className="mt-1 text-2xl font-semibold">{ws.practices.filter((p) => p.practice).length}</p>
             </div>
           </div>
@@ -290,6 +290,8 @@ export default async function PostSectionPage({ params }: Props) {
         />
         <SignOffEditor
           rows={ws.signOffs.map((s) => ({ id: s.id, role: s.role, name: s.name, signedDate: s.signedDate }))}
+          auditors={auditors}
+          staff={staffForPost}
         />
       </div>
     );

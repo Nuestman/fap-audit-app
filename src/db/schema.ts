@@ -36,7 +36,14 @@ export const overallStatusEnum = pgEnum("overall_status", [
   "satisfactory_with_improvements",
   "unsatisfactory",
 ]);
-export const pinStatusEnum = pgEnum("pin_status", ["active", "expired", "unknown"]);
+export const pinStatusEnum = pgEnum("pin_status", [
+  "active",
+  "expired",
+  "unknown",
+  "in_progress",
+  "blocked",
+  "suspended",
+]);
 export const fapStaffModelEnum = pgEnum("fap_staff_model", ["global", "site_assigned"]);
 
 const updatedAt = () =>
@@ -146,6 +153,7 @@ export const fapStaff = pgTable("fap_staff", {
   email: text("email"),
   phone: text("phone"),
   employeeNumber: text("employee_number"),
+  mineAccessNumber: text("mine_access_number"),
   qualification: text("qualification"),
   pinStatus: pinStatusEnum("pin_status").notNull().default("unknown"),
   pinExpiresOn: date("pin_expires_on"),
@@ -153,6 +161,24 @@ export const fapStaff = pgTable("fap_staff", {
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** One row per staff member, expiry year, and reminder window (21, 14, or 7 days). */
+export const pinReminder = pgTable(
+  "pin_reminder",
+  {
+    id: serial("id").primaryKey(),
+    staffId: integer("staff_id")
+      .notNull()
+      .references(() => fapStaff.id, { onDelete: "cascade" }),
+    expiryYear: integer("expiry_year").notNull(),
+    daysBefore: integer("days_before").notNull(),
+    sentTo: text("sent_to").notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("pin_reminder_staff_year_days").on(table.staffId, table.expiryYear, table.daysBefore),
+  ],
+);
 
 /** Singleton app settings (always id = 1). */
 export const appConfig = pgTable("app_config", {

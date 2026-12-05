@@ -13,7 +13,7 @@ type Filter = "all" | "unanswered" | "findings";
 const FILTERS: { key: Filter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "unanswered", label: "Unanswered" },
-  { key: "findings", label: "Non-conformities" },
+  { key: "findings", label: "Non-Conformities" },
 ];
 
 export function SectionChecklist({

@@ -21,7 +21,7 @@ export function ActionFields({
   value,
   onChange,
   people,
-  label = "Corrective action",
+  label = "Corrective Action",
 }: {
   value: ActionState;
   onChange: (value: ActionState) => void;
@@ -45,7 +45,7 @@ export function ActionFields({
           onChange={(owner) => onChange({ ...value, owner })}
         />
       </Field>
-      <Field label="Target date" className="sm:col-span-2">
+      <Field label="Target Date" className="sm:col-span-2">
         <Input
           type="date"
           value={value.targetDate ?? ""}

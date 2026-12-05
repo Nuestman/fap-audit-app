@@ -30,7 +30,7 @@ export function ChangeHistoryButton({
   entity,
   entityId,
   hasHistory,
-  label = "Previous values",
+  label = "Previous Values",
 }: {
   entity: ChangeEntity;
   entityId: number | null;
@@ -62,12 +62,12 @@ export function ChangeHistoryButton({
         type="button"
         onClick={openModal}
         className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800"
-        title="Show earlier saved values for this item"
+        title="Show Earlier Saved Values for This Item"
       >
         <History className="size-3" />
         {label}
       </button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="Previous values" size="md">
+      <Dialog open={open} onClose={() => setOpen(false)} title="Previous Values" size="md">
         {pending && !rows ? (
           <p className="text-sm text-slate-500">Loading…</p>
         ) : !rows?.length ? (

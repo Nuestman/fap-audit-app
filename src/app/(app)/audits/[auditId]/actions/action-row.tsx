@@ -62,7 +62,7 @@ export function ActionRow({
         onChange={(v) => update({ ...state, ...v }, v.status !== state.status)}
       />
       {state.status === "closed" || state.closeoutEvidence ? (
-        <Field label="Close-out evidence" hint="(what shows the action is done and effective)">
+        <Field label="Close-Out Evidence" hint="(what shows the action is done and effective)">
           <Textarea
             rows={2}
             value={state.closeoutEvidence ?? ""}

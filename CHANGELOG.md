@@ -3,6 +3,23 @@
 All notable changes to the FAP Audit app are recorded here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Version numbers follow [SemVer](https://semver.org/).
 
+## [1.1.0] — 2026-12-05
+
+### Added
+- FAP staff **mine access number** on the settings table, add/edit forms, and staff CSV. Migration `0006_mine_access_number`. Auditors are unchanged.
+- **Bulk CSV upload** for Auditors and FAP staff. An exact trimmed name updates that person; a new name is inserted. Columns missing from the file are left as they are. Empty cells clear that column.
+- Sign-off pickers: **Lead Auditor** from the auditors directory, and **First Aid Post / Clinic Lead** from FAP staff (site-filtered when the staff model is site-assigned).
+- PIN validity from the expiry date: **Active** through that calendar day, **Expired** after it, **Unknown** when the date is blank or not `YYYY-MM-DD`. Comparison uses the local calendar date, so a PIN that expires today is still active.
+- Manual PIN status **In Progress**, **Blocked**, or **Suspended**. Choosing one overrides the date; **From Expiry Date** leaves the date in charge. Migration `0007_pin_status_hold`.
+- **PIN reminder emails** via Resend, 21, 14, and 7 days before 31 December. A person is skipped once their expiry date is after that 31 December, and each window is sent only once (`0008_pin_reminder`). The note points to CPD courses on WCEA (`https://cpd.wcea.education/`) and renewal on the NMC portal (`https://nmc.gov.gh/license-renewal/`). Preview at `/settings/pin-reminders`. Vercel cron runs the job daily at 08:00 Ghana time (`CRON_SECRET`).
+
+### Changed
+- Labels, table columns, headings, and buttons use title case across the app and in Excel and Word export headers. Protocol criterion sentences, help text, and CSV header names are unchanged.
+- Next.js **16.5.0** (`eslint-config-next` matched). Dependency overrides pin `minimatch` ≥11.0.10 and `cross-spawn` ≥7.1.2.
+
+### Ops
+- Migrations `0006`–`0008` applied on Neon **dev** and production **main**.
+
 ## [1.0.6] — 2026-11-10
 
 ### Added
@@ -133,6 +150,7 @@ First production release for live FAP / ambulance audits on `audit.mineaidhms.co
 - Settings for First aid posts and protocol version listing.
 - Production deploy to Vercel (`fap-audit-app.vercel.app`) with Neon main; local/preview on Neon `dev`.
 
+[1.1.0]: https://github.com/Nuestman/fap-audit-app/compare/v1.0.6...v1.1.0
 [1.0.6]: https://github.com/Nuestman/fap-audit-app/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/Nuestman/fap-audit-app/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/Nuestman/fap-audit-app/compare/v1.0.3...v1.0.4

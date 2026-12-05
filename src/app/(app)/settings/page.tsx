@@ -41,7 +41,7 @@ export default async function SettingsPage() {
     <div className="space-y-6">
       <PageHeader title="Settings" />
 
-      <Section title="First aid posts" hint="Inactive posts are hidden when creating a new audit.">
+      <Section title="First Aid Posts" hint="Inactive posts are hidden when creating a new audit.">
         <div className="-mx-4 overflow-x-auto px-4">
           <table className="w-full min-w-[36rem]">
             <thead>
@@ -71,7 +71,7 @@ export default async function SettingsPage() {
       </Section>
 
       <Section
-        title="FAP staff model"
+        title="FAP Staff Model"
         hint="Controls whether staff are offered globally or only at their assigned post."
       >
         <StaffModelPicker initial={config.fapStaffModel} />
@@ -79,7 +79,7 @@ export default async function SettingsPage() {
 
       <Section
         title="Auditors"
-        hint="Used for lead auditor, audit team, and action owners. Inactive names are hidden from new picks."
+        hint="Used for lead auditor, the audit team, action owners, and the Lead Auditor sign-off. Upload a CSV to add or update many at once."
       >
         <AuditorsDirectory
           rows={auditors.map((p) => ({
@@ -96,8 +96,8 @@ export default async function SettingsPage() {
       </Section>
 
       <Section
-        title="FAP staff"
-        hint="Staff on duty and action owners. Assign a FAP when using the site-assigned model."
+        title="FAP Staff"
+        hint="Staff on duty, action owners, and the First Aid Post / Clinic Lead sign-off. Upload a CSV to add or update many at once."
       >
         <FapStaffDirectory
           sites={siteOpts}
@@ -109,6 +109,7 @@ export default async function SettingsPage() {
             email: p.email,
             phone: p.phone,
             employeeNumber: p.employeeNumber,
+            mineAccessNumber: p.mineAccessNumber,
             qualification: p.qualification,
             pinStatus: p.pinStatus,
             pinExpiresOn: p.pinExpiresOn,
@@ -119,7 +120,7 @@ export default async function SettingsPage() {
       </Section>
 
       <Section
-        title="Protocol versions"
+        title="Protocol Versions"
         hint="Each audit is locked to the protocol version it was created with, so later edits never change past results."
       >
         <ul className="divide-y divide-slate-100">
@@ -138,7 +139,7 @@ export default async function SettingsPage() {
       </Section>
 
       <Section
-        title="Who can sign up"
+        title="Who Can Sign Up"
         hint={
           <>
             Set by the <code>ALLOWED_EMAILS</code> environment variable (comma-separated).
@@ -159,13 +160,28 @@ export default async function SettingsPage() {
         <p className="mt-3 text-xs text-slate-500">Signed in as {user.email}.</p>
       </Section>
 
+      <Section
+        title="PIN Reminders"
+        hint="Sent at 08:00 Ghana time on the 21-, 14-, and 7-day windows before 31 December. A reminder is skipped once the PIN expiry date is after that 31 December."
+      >
+        <p className="text-sm text-slate-700">
+          Each note asks the practitioner to earn CPD points on the WCEA app, then renew on the NMC
+          Practitioners Portal.
+        </p>
+        <p className="mt-2 text-sm">
+          <Link href="/settings/pin-reminders" className="text-brand underline">
+            Preview the Emails
+          </Link>
+        </p>
+      </Section>
+
       <Section title="About" hint="Release version for this deployment.">
         <p className="text-sm text-slate-700">
           FAP Audit <span className="font-mono font-medium">v{APP_VERSION}</span>
         </p>
         <p className="mt-2 text-sm">
           <Link href="/changelog" className="text-brand underline">
-            View changelog
+            View Changelog
           </Link>
         </p>
       </Section>

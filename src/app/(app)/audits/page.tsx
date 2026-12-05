@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
 import { listAudits } from "@/lib/audit/queries";
-import { formatDate } from "@/lib/utils";
+import { formatDate, toTitleCase } from "@/lib/utils";
 
 export default async function AuditsPage() {
   const audits = await listAudits();
@@ -14,7 +14,7 @@ export default async function AuditsPage() {
         description="Each audit covers one or more first aid posts and their ambulances."
         actions={
           <ButtonLink href="/audits/new">
-            <Plus className="size-4" /> New audit
+            <Plus className="size-4" /> New Audit
           </ButtonLink>
         }
       />
@@ -23,7 +23,7 @@ export default async function AuditsPage() {
           <p>No audits yet.</p>
           <div className="mt-4 flex justify-center">
             <ButtonLink href="/audits/new">
-              <Plus className="size-4" /> New audit
+              <Plus className="size-4" /> New Audit
             </ButtonLink>
           </div>
         </EmptyState>
@@ -39,7 +39,7 @@ export default async function AuditsPage() {
                       {a.period ?? "No period"} · started {formatDate(a.startDate ?? a.createdAt)}
                     </p>
                   </div>
-                  <Badge>{a.status.replace("_", " ")}</Badge>
+                  <Badge>{toTitleCase(a.status.replaceAll("_", " "))}</Badge>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {a.posts.map((p) => (

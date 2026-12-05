@@ -16,9 +16,9 @@ import { getAuditDataset } from "@/lib/audit/queries";
 const FILTER_CLASSIFICATIONS = CLASSIFICATIONS.filter((c) => c !== "c");
 const RISKS: Exclude<Risk, "none">[] = ["critical", "medium", "low"];
 const SOURCES = [
-  { value: "criterion", label: "Checklist criteria" },
-  { value: "h1", label: "H1 extras" },
-  { value: "h3", label: "H3 extras" },
+  { value: "criterion", label: "Checklist Criteria" },
+  { value: "h1", label: "H1 Extras" },
+  { value: "h3", label: "H3 Extras" },
 ] as const;
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -81,7 +81,7 @@ export default async function FindingsPage({
       <form className="mb-6 grid gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-200 sm:grid-cols-5 sm:items-end">
         <Field label="Post">
           <Select name="site" defaultValue={filters.site}>
-            <option value="">All posts</option>
+            <option value="">All Posts</option>
             {sites.map((s) => (
               <option key={s} value={s}>
                 {s}

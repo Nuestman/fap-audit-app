@@ -5,6 +5,7 @@ import { saveTableEntry } from "@/app/(app)/audits/[auditId]/posts/[postId]/acti
 import { Card, Input, Select } from "@/components/ui";
 import type { TableColumn } from "@/db/schema";
 import { formatMinutes, minutesBetween } from "@/lib/audit/metrics";
+import { toTitleCase } from "@/lib/utils";
 import { useAutosave } from "@/lib/hooks/use-autosave";
 import { SaveIndicator } from "./save-indicator";
 
@@ -125,19 +126,19 @@ export function SupplementaryTable({
   return (
     <Card className="p-4">
       <h3 className="mb-2 text-sm font-semibold text-brand-accent">
-        {`${table.code}. ${table.title}`}
+        {`${table.code}. ${toTitleCase(table.title)}`}
       </h3>
       <div className="-mx-4 overflow-x-auto px-4">
         <table className="w-full">
           <thead>
             <tr className="text-left text-xs text-slate-500">
-              <th className="pb-1 pr-3 font-medium">{table.rowHeader}</th>
+              <th className="pb-1 pr-3 font-medium">{toTitleCase(table.rowHeader)}</th>
               {table.columns.map((c) => (
                 <th key={c.key} className="pb-1 pr-2 font-medium">
-                  {c.label}
+                  {toTitleCase(c.label)}
                 </th>
               ))}
-              {showTotal ? <th className="pb-1 font-medium">Total time</th> : null}
+              {showTotal ? <th className="pb-1 font-medium">Total Time</th> : null}
             </tr>
           </thead>
           <tbody>

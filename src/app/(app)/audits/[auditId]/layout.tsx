@@ -4,6 +4,7 @@ import { AuditChromeOffset } from "@/components/audit-chrome-offset";
 import { NavTabs } from "@/components/nav-tabs";
 import { Badge } from "@/components/ui";
 import { getAudit } from "@/lib/audit/queries";
+import { toTitleCase } from "@/lib/utils";
 
 export default async function AuditLayout({
   children,
@@ -22,7 +23,7 @@ export default async function AuditLayout({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold tracking-tight text-brand-accent">{audit.title}</h1>
-          <Badge>{audit.status.replace("_", " ")}</Badge>
+          <Badge>{toTitleCase(audit.status.replaceAll("_", " "))}</Badge>
         </div>
       </div>
       <div
@@ -37,7 +38,7 @@ export default async function AuditLayout({
             { href: `${base}/dashboard`, label: "Dashboard" },
             { href: `${base}/findings`, label: "Findings" },
             { href: `${base}/actions`, label: "Actions" },
-            { href: `${base}/report`, label: "Report & export" },
+            { href: `${base}/report`, label: "Report & Export" },
           ]}
         />
       </div>

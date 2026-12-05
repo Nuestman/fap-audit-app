@@ -92,12 +92,12 @@ function ExtraCard({
           {data.originalNote}
         </p>
       ) : null}
-      <Field label={isH1 ? "Finding / opportunity" : "Issue"}>
+      <Field label={isH1 ? "Finding / Opportunity" : "Issue"}>
         <Textarea rows={2} value={v.finding ?? ""} onChange={(e) => set({ finding: e.target.value })} />
       </Field>
       {isH1 ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Linked criterion / reference">
+          <Field label="Linked Criterion / Reference">
             <Input value={v.linkedRef ?? ""} onChange={(e) => set({ linkedRef: e.target.value })} />
           </Field>
           <Field label="Evidence">
@@ -106,14 +106,14 @@ function ExtraCard({
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Potential consequence">
+          <Field label="Potential Consequence">
             <Textarea
               rows={2}
               value={v.consequence ?? ""}
               onChange={(e) => set({ consequence: e.target.value })}
             />
           </Field>
-          <Field label="Interim control">
+          <Field label="Interim Control">
             <Textarea
               rows={2}
               value={v.interimControl ?? ""}
@@ -129,7 +129,7 @@ function ExtraCard({
         />
       </Field>
       <ActionFields
-        label={isH1 ? "Recommendation" : "Required action"}
+        label={isH1 ? "Recommendation" : "Required Action"}
         people={people}
         value={v.action}
         onChange={(action) => set({ action })}
@@ -173,7 +173,7 @@ export function ExtraFindingsEditor({
 
   async function remove(id: number) {
     const ok = await confirm({
-      title: "Delete this item?",
+      title: "Delete This Item?",
       description: "This also removes its corrective action. This cannot be undone.",
       confirmLabel: "Delete",
       danger: true,
@@ -197,7 +197,7 @@ export function ExtraFindingsEditor({
         />
       ))}
       <Button variant="secondary" onClick={add} disabled={busy}>
-        <Plus className="size-4" /> Add {kind === "h1" ? "finding" : "issue"}
+        <Plus className="size-4" /> Add {kind === "h1" ? "Finding" : "Issue"}
       </Button>
     </div>
   );

@@ -31,7 +31,7 @@ export function asOwnerPeople(
       id: p.id,
       name: p.name,
       label: p.label,
-      group: "FAP staff",
+      group: "FAP Staff",
       siteId: p.siteId ?? null,
     })),
   ];

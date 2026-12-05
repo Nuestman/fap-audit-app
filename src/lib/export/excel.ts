@@ -16,6 +16,7 @@ import {
   STATUS_CELLS,
   statusCell,
 } from "@/lib/workbook/format";
+import { toTitleCase } from "@/lib/utils";
 
 type Worksheet = ExcelJS.Worksheet;
 type Post = AuditDataset["posts"][number];
@@ -72,7 +73,7 @@ function list(ws: Worksheet, ref: string, options: string[]) {
     allowBlank: true,
     formulae: [`"${options.join(",")}"`],
     showErrorMessage: true,
-    errorTitle: "Invalid entry",
+    errorTitle: "Invalid Entry",
     error: "Choose a value from the list.",
   };
 }
@@ -165,9 +166,14 @@ function postSheet(wb: ExcelJS.Workbook, data: AuditDataset, post: Post): PostSh
   const entries = new Map(post.entries.map((e) => [e.rowId, e.values]));
   for (const table of data.protocol.sections.flatMap((s) => s.tables)) {
     row++;
-    row = title(ws, row, `${table.code}. ${table.title}`);
+    row = title(ws, row, `${table.code}. ${toTitleCase(table.title)}`);
     const allTime = table.columns.every((c) => c.type === "time");
-    header(ws, row, [table.rowHeader, ...table.columns.map((c) => c.label), ...(allTime ? ["Total time"] : [])], 2);
+    header(
+      ws,
+      row,
+      [toTitleCase(table.rowHeader), ...table.columns.map((c) => toTitleCase(c.label)), ...(allTime ? ["Total Time"] : [])],
+      2,
+    );
     row++;
     for (const tr of table.rows) {
       const values = entries.get(tr.id) ?? {};
@@ -194,20 +200,20 @@ function postSheet(wb: ExcelJS.Workbook, data: AuditDataset, post: Post): PostSh
   const h1 = post.extras.filter((e) => e.kind === "h1");
   const h1Rows: number[] = [];
   row++;
-  row = title(ws, row, "H1. Opportunities for improvement / findings not covered by a checklist item");
+  row = title(ws, row, "H1. Opportunities for Improvement / Findings Not Covered by a Checklist Item");
   header(ws, row, [
     "No.",
-    "Finding / opportunity",
-    "Linked criterion / reference",
+    "Finding / Opportunity",
+    "Linked Criterion / Reference",
     "Evidence",
     "Recommendation",
     "Classification",
     "Risk",
-    "Responsible person",
-    "Target date",
+    "Responsible Person",
+    "Target Date",
     "Status",
     "",
-    "Original auditor note",
+    "Original Auditor Note",
   ]);
   row++;
   for (let n = 0; n < Math.max(8, h1.length + 2); n++) {
@@ -240,8 +246,8 @@ function postSheet(wb: ExcelJS.Workbook, data: AuditDataset, post: Post): PostSh
   // ---- H2
   const h2Rows: number[] = [];
   row++;
-  row = title(ws, row, "H2. Good practices deserving recognition / sharing");
-  header(ws, row, ["No.", "Good practice", "Evidence / example", "Why it is valuable", "Potential for replication"]);
+  row = title(ws, row, "H2. Good Practices Deserving Recognition / Sharing");
+  header(ws, row, ["No.", "Good Practice", "Evidence / Example", "Why It Is Valuable", "Potential for Replication"]);
   row++;
   for (let n = 0; n < Math.max(5, post.practices.length + 2); n++) {
     const p = post.practices[n];
@@ -257,20 +263,20 @@ function postSheet(wb: ExcelJS.Workbook, data: AuditDataset, post: Post): PostSh
   const h3 = post.extras.filter((e) => e.kind === "h3");
   const h3Rows: number[] = [];
   row++;
-  row = title(ws, row, "H3. Other issues requiring resolution (facilities, welfare, fire safety)");
+  row = title(ws, row, "H3. Other Issues Requiring Resolution (Facilities, Welfare, Fire Safety)");
   header(ws, row, [
     "No.",
     "Issue",
-    "Potential consequence",
-    "Interim control",
-    "Responsible person",
+    "Potential Consequence",
+    "Interim Control",
+    "Responsible Person",
     "Classification",
     "Risk",
-    "Target date",
+    "Target Date",
     "Status",
-    "Required action",
+    "Required Action",
     "",
-    "Original auditor note",
+    "Original Auditor Note",
   ]);
   row++;
   for (let n = 0; n < Math.max(8, h3.length + 2); n++) {
@@ -304,14 +310,14 @@ function postSheet(wb: ExcelJS.Workbook, data: AuditDataset, post: Post): PostSh
   const allCls = [...post.responses.map((r) => r.classification), ...post.extras.map((e) => e.classification)];
   const risks = riskCounts(allCls);
   row++;
-  row = title(ws, row, "I1. Summary of findings by risk");
-  header(ws, row, ["Risk rating", "Number of findings"], 2);
+  row = title(ws, row, "I1. Summary of Findings by Risk");
+  header(ws, row, ["Risk Rating", "Number of Findings"], 2);
   row++;
   for (const [label, n] of [
     ["CRITICAL", risks.critical],
     ["MEDIUM", risks.medium],
     ["LOW", risks.low],
-    ["Good practices", post.practices.filter((p) => p.practice?.trim()).length],
+    ["Good Practices", post.practices.filter((p) => p.practice?.trim()).length],
   ] as const) {
     ws.getCell(row, 2).value = label;
     ws.getCell(row, 3).value = n;
@@ -335,14 +341,14 @@ function postSheet(wb: ExcelJS.Workbook, data: AuditDataset, post: Post): PostSh
       compareCodes(x.ref, y.ref),
   );
   row++;
-  row = title(ws, row, "I2. Priority corrective action plan");
+  row = title(ws, row, "I2. Priority Corrective Action Plan");
   header(ws, row, [
     "Priority",
     "Finding",
-    "Required action",
-    "Responsible person",
-    "Target completion",
-    "Close-out evidence",
+    "Required Action",
+    "Responsible Person",
+    "Target Completion",
+    "Close-Out Evidence",
     "Closed?",
   ]);
   row++;
@@ -362,12 +368,12 @@ function postSheet(wb: ExcelJS.Workbook, data: AuditDataset, post: Post): PostSh
 
   // ---- I3
   row++;
-  row = title(ws, row, "I3. Overall auditor conclusion");
+  row = title(ws, row, "I3. Overall Auditor Conclusion");
   const conclusion: [string, string | null][] = [
-    ["Overall status", overallCell(post.post.overallStatus)],
-    ["Key strengths", post.post.keyStrengths],
-    ["Key risks requiring management attention", post.post.keyRisks],
-    ["Overall recommendation", post.post.recommendation],
+    ["Overall Status", overallCell(post.post.overallStatus)],
+    ["Key Strengths", post.post.keyStrengths],
+    ["Key Risks Requiring Management Attention", post.post.keyRisks],
+    ["Overall Recommendation", post.post.recommendation],
   ];
   for (const [label, value] of conclusion) {
     ws.getCell(row, 2).value = label;
@@ -375,14 +381,14 @@ function postSheet(wb: ExcelJS.Workbook, data: AuditDataset, post: Post): PostSh
     ws.mergeCells(row, 3, row, 8);
     ws.getCell(row, 3).value = value;
     body(ws, row, 2, 8);
-    if (label === "Overall status") list(ws, `C${row}`, OVERALL_CELLS);
+    if (label === "Overall Status") list(ws, `C${row}`, OVERALL_CELLS);
     else ws.getRow(row).height = 60;
     row++;
   }
 
   // ---- I4
   row++;
-  row = title(ws, row, "I4. Sign-off");
+  row = title(ws, row, "I4. Sign-Off");
   header(ws, row, ["Role", "Name", "Signature", "Date"], 2);
   row++;
   for (const s of post.signOffs) {
@@ -406,14 +412,14 @@ function detailsSheet(wb: ExcelJS.Workbook, data: AuditDataset) {
   ws.getCell("A1").font = { bold: true, size: 14, color: { argb: COLORS.dark } };
   const rows: [string, string | null][] = [
     ["Period", data.audit.period],
-    ["Status", data.audit.status],
-    ["Start date", data.audit.startDate],
-    ["End date", data.audit.endDate],
-    ["Lead auditor", data.audit.leadAuditor],
+    ["Status", toTitleCase(data.audit.status.replaceAll("_", " "))],
+    ["Start Date", data.audit.startDate],
+    ["End Date", data.audit.endDate],
+    ["Lead Auditor", data.audit.leadAuditor],
     ["Auditors", data.audit.auditors],
     ["Protocol", `${data.protocol.name} v${data.protocol.version}`],
     ["Posts", data.posts.map((p) => p.site.code).join(", ")],
-    ["Central question", data.protocol.centralQuestion],
+    ["Central Question", data.protocol.centralQuestion],
   ];
   rows.forEach(([label, value], i) => {
     ws.getCell(3 + i, 1).value = label;
@@ -423,13 +429,13 @@ function detailsSheet(wb: ExcelJS.Workbook, data: AuditDataset) {
   });
   for (const post of data.posts) {
     const r = ws.rowCount + 2;
-    ws.getCell(r, 1).value = `${post.site.code} visit`;
+    ws.getCell(r, 1).value = `${post.site.code} Visit`;
     ws.getCell(r, 1).font = { bold: true };
     ws.getCell(r, 2).value = [
       post.post.auditDate && `Date: ${post.post.auditDate}`,
       post.post.shift && `Shift: ${post.post.shift}`,
-      post.post.staffOnDuty && `Staff on duty: ${post.post.staffOnDuty}`,
-      post.post.ambulanceUnits && `Ambulance units: ${post.post.ambulanceUnits}`,
+      post.post.staffOnDuty && `Staff on Duty: ${post.post.staffOnDuty}`,
+      post.post.ambulanceUnits && `Ambulance Units: ${post.post.ambulanceUnits}`,
     ]
       .filter(Boolean)
       .join(" · ");
@@ -456,7 +462,7 @@ function summarySheet(wb: ExcelJS.Workbook, data: AuditDataset) {
   const pct = (v: number | null) => (v === null ? "–" : `${Math.round(v * 100)}%`);
 
   let row = 3;
-  header(ws, row, ["Compliance by section (Yes ÷ (Yes + No))", ...data.posts.map((p) => p.site.code)]);
+  header(ws, row, ["Compliance by Section (Yes ÷ (Yes + No))", ...data.posts.map((p) => p.site.code)]);
   row++;
   for (const sec of data.protocol.sections) {
     ws.getCell(row, 1).value = `${sec.code}. ${sec.title}`;
@@ -472,7 +478,7 @@ function summarySheet(wb: ExcelJS.Workbook, data: AuditDataset) {
   body(ws, row, 1, 1 + data.posts.length);
   row += 2;
 
-  header(ws, row, ["Completion and findings", ...data.posts.map((p) => p.site.code)]);
+  header(ws, row, ["Completion and Findings", ...data.posts.map((p) => p.site.code)]);
   row++;
   const perPost = data.posts.map((p, i) => {
     const counts = countAnswers(states[i]);
@@ -480,7 +486,7 @@ function summarySheet(wb: ExcelJS.Workbook, data: AuditDataset) {
     return { counts, cls: classificationCounts(cls), risk: riskCounts(cls), post: p };
   });
   const lines: [string, (x: (typeof perPost)[number]) => string | number][] = [
-    ["Criteria answered", (x) => `${x.counts.total - x.counts.unanswered}/${x.counts.total}`],
+    ["Criteria Answered", (x) => `${x.counts.total - x.counts.unanswered}/${x.counts.total}`],
     ["Yes", (x) => x.counts.yes],
     ["No", (x) => x.counts.no],
     ["N/A", (x) => x.counts.na],
@@ -488,11 +494,11 @@ function summarySheet(wb: ExcelJS.Workbook, data: AuditDataset) {
     ["Minor NC", (x) => x.cls.minor_nc],
     ["OFI", (x) => x.cls.ofi],
     ["OBS", (x) => x.cls.obs],
-    ["Critical risk", (x) => x.risk.critical],
-    ["Medium risk", (x) => x.risk.medium],
-    ["Low risk", (x) => x.risk.low],
-    ["Good practices", (x) => x.post.practices.filter((p) => p.practice?.trim()).length],
-    ["Overall status (I3)", (x) => overallCell(x.post.post.overallStatus) ?? "–"],
+    ["Critical Risk", (x) => x.risk.critical],
+    ["Medium Risk", (x) => x.risk.medium],
+    ["Low Risk", (x) => x.risk.low],
+    ["Good Practices", (x) => x.post.practices.filter((p) => p.practice?.trim()).length],
+    ["Overall Status (I3)", (x) => overallCell(x.post.post.overallStatus) ?? "–"],
   ];
   for (const [label, fn] of lines) {
     ws.getCell(row, 1).value = label;
@@ -564,10 +570,10 @@ function findingsSheet(wb: ExcelJS.Workbook, data: AuditDataset, layouts: PostSh
   const posts = data.posts.map((p) => p.site.code);
   const headers = [
     "ID",
-    "Audit criterion",
+    "Audit Criterion",
     ...posts.flatMap((code) => [`${code} Response`, `${code} Finding`, `${code} Classification`]),
-    "No count",
-    "Finding count",
+    "No Count",
+    "Finding Count",
     "Cross-site",
   ];
   ws.getColumn(1).width = 8;
@@ -581,7 +587,7 @@ function findingsSheet(wb: ExcelJS.Workbook, data: AuditDataset, layouts: PostSh
   ws.getColumn(4 + posts.length * 3).width = 12;
   ws.getColumn(5 + posts.length * 3).width = 12;
 
-  ws.getCell("A1").value = "Findings across posts (live from post sheets)";
+  ws.getCell("A1").value = "Findings Across Posts (Live from Post Sheets)";
   ws.getCell("A1").font = { bold: true, size: 14, color: { argb: COLORS.dark } };
   ws.mergeCells(1, 1, 1, headers.length);
   ws.getCell("A2").value =
@@ -618,7 +624,7 @@ function findingsSheet(wb: ExcelJS.Workbook, data: AuditDataset, layouts: PostSh
   }
 
   const maxH1 = Math.max(0, ...layouts.map((l) => l.h1Rows.length));
-  findingsSectionRow(ws, out, headers.length, "H1. Opportunities / findings not on the checklist");
+  findingsSectionRow(ws, out, headers.length, "H1. Opportunities / Findings Not on the Checklist");
   out++;
   for (let i = 0; i < maxH1; i++) {
     writeFindingsMatrixRow(
@@ -638,7 +644,7 @@ function findingsSheet(wb: ExcelJS.Workbook, data: AuditDataset, layouts: PostSh
   }
 
   const maxH2 = Math.max(0, ...layouts.map((l) => l.h2Rows.length));
-  findingsSectionRow(ws, out, headers.length, "H2. Good practices");
+  findingsSectionRow(ws, out, headers.length, "H2. Good Practices");
   out++;
   for (let i = 0; i < maxH2; i++) {
     writeFindingsMatrixRow(
@@ -658,7 +664,7 @@ function findingsSheet(wb: ExcelJS.Workbook, data: AuditDataset, layouts: PostSh
   }
 
   const maxH3 = Math.max(0, ...layouts.map((l) => l.h3Rows.length));
-  findingsSectionRow(ws, out, headers.length, "H3. Other issues (facilities, welfare, fire safety)");
+  findingsSectionRow(ws, out, headers.length, "H3. Other Issues (Facilities, Welfare, Fire Safety)");
   out++;
   for (let i = 0; i < maxH3; i++) {
     writeFindingsMatrixRow(
@@ -690,11 +696,11 @@ function actionsSheet(wb: ExcelJS.Workbook, data: AuditDataset) {
     "Finding",
     "Classification",
     "Risk",
-    "Corrective action",
+    "Corrective Action",
     "Owner",
-    "Target date",
+    "Target Date",
     "Status",
-    "Close-out evidence",
+    "Close-Out Evidence",
   ];
   [8, 8, 60, 14, 10, 55, 18, 13, 12, 40].forEach((w, i) => (ws.getColumn(i + 1).width = w));
   header(ws, 1, headers);

@@ -65,7 +65,7 @@ export default async function AuditOverviewPage({ params }: PageProps<"/audits/[
       </div>
 
       <Card className="p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Central question</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Central Question</p>
         <p className="mt-1 text-sm italic text-slate-700">{protocol.centralQuestion}</p>
       </Card>
 

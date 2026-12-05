@@ -41,11 +41,11 @@ export default async function ReportPage({ params }: PageProps<"/audits/[auditId
         <div className="flex flex-wrap gap-2">
           <a href={`/api/audits/${audit.id}/export/word`} className={DOWNLOAD}>
             <FileText className="size-4 text-sky-700" />
-            Word report (draft)
+            Word Report (Draft)
           </a>
           <a href={`/api/audits/${audit.id}/export/excel`} className={DOWNLOAD}>
             <FileSpreadsheet className="size-4 text-emerald-700" />
-            Excel workbook
+            Excel Workbook
           </a>
         </div>
         <p className="text-xs text-slate-500">
@@ -69,7 +69,7 @@ export default async function ReportPage({ params }: PageProps<"/audits/[auditId
         />
 
         <Card className="h-fit space-y-3 p-4">
-          <h2 className="text-sm font-semibold text-brand-accent">What the report will contain</h2>
+          <h2 className="text-sm font-semibold text-brand-accent">What the Report Will Contain</h2>
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-slate-500">

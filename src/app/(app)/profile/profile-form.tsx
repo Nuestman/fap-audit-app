@@ -73,7 +73,7 @@ export function ProfileForm({ name, email, jobTitle, organisation, phone, hasAva
 
   async function removeAvatar() {
     const ok = await confirm({
-      title: "Remove your profile picture?",
+      title: "Remove Your Profile Picture?",
       description: "You can upload a new one afterwards.",
       confirmLabel: "Remove",
       danger: true,
@@ -114,7 +114,7 @@ export function ProfileForm({ name, email, jobTitle, organisation, phone, hasAva
             onClick={() => inputRef.current?.click()}
             disabled={avatarBusy}
             className="absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full bg-white text-slate-700 shadow ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-60"
-            aria-label="Upload profile picture"
+            aria-label="Upload Profile Picture"
           >
             {avatarBusy ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
           </button>
@@ -127,7 +127,7 @@ export function ProfileForm({ name, email, jobTitle, organisation, phone, hasAva
           />
         </div>
         <div className="space-y-1">
-          <p className="text-sm font-medium text-slate-900">Profile picture</p>
+          <p className="text-sm font-medium text-slate-900">Profile Picture</p>
           <p className="text-xs text-slate-500">JPG or PNG, resized automatically.</p>
           {previewUrl ? (
             <button
@@ -145,13 +145,13 @@ export function ProfileForm({ name, email, jobTitle, organisation, phone, hasAva
       </div>
 
       <form action={action} className="grid max-w-xl gap-4 sm:grid-cols-2">
-        <Field label="Display name" className="sm:col-span-2">
+        <Field label="Display Name" className="sm:col-span-2">
           <Input name="name" defaultValue={name} required maxLength={120} />
         </Field>
         <Field label="Email" className="sm:col-span-2">
           <Input value={email} disabled readOnly />
         </Field>
-        <Field label="Job title">
+        <Field label="Job Title">
           <Input name="jobTitle" defaultValue={jobTitle ?? ""} maxLength={120} />
         </Field>
         <Field label="Organisation">
@@ -168,7 +168,7 @@ export function ProfileForm({ name, email, jobTitle, organisation, phone, hasAva
         ) : null}
         <div className="sm:col-span-2">
           <Button type="submit" disabled={pending}>
-            {pending ? "Saving…" : "Save profile"}
+            {pending ? "Saving…" : "Save Profile"}
           </Button>
         </div>
       </form>

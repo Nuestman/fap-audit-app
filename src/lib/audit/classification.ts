@@ -165,7 +165,7 @@ export function actionStatusLabel(s: ActionStatus): string {
     case "open":
       return "Open";
     case "in_progress":
-      return "In progress";
+      return "In Progress";
     case "closed":
       return "Closed";
     default: {
@@ -180,9 +180,9 @@ export function overallStatusLabel(s: OverallStatus): string {
     case "satisfactory":
       return "Satisfactory";
     case "satisfactory_with_improvements":
-      return "Satisfactory with improvements required";
+      return "Satisfactory with Improvements Required";
     case "unsatisfactory":
-      return "Unsatisfactory – immediate action required";
+      return "Unsatisfactory – Immediate Action Required";
     default: {
       const unreachable: never = s;
       throw new Error(`Unknown overall status: ${unreachable}`);

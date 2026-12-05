@@ -159,15 +159,15 @@ function cover(data: AuditDataset) {
       ],
     }),
     table(
-      ["Document control", ""],
+      ["Document Control", ""],
       [
-        ["Posts audited", data.posts.map((p) => `${p.site.code} (${p.site.name})`).join("\n")],
-        ["Audit period", a.period],
-        ["Audit dates", `${formatDate(a.startDate)} to ${formatDate(a.endDate)}`],
-        ["Lead auditor", a.leadAuditor],
-        ["Audit team", a.auditors],
+        ["Posts Audited", data.posts.map((p) => `${p.site.code} (${p.site.name})`).join("\n")],
+        ["Audit Period", a.period],
+        ["Audit Dates", `${formatDate(a.startDate)} to ${formatDate(a.endDate)}`],
+        ["Lead Auditor", a.leadAuditor],
+        ["Audit Team", a.auditors],
         ["Protocol", `${data.protocol.name} v${data.protocol.version}`],
-        ["Report status", a.status === "final" ? "Final" : "Draft"],
+        ["Report Status", a.status === "final" ? "Final" : "Draft"],
         ["Generated", formatDate(new Date())],
       ],
       [30, 70],
@@ -186,9 +186,9 @@ function executiveSummary(data: AuditDataset, findings: FindingRow[]) {
     return `${p.site.code}: compliance ${formatPercent(counts.compliance)} on ${counts.total - counts.unanswered} of ${counts.total} criteria answered; ${cls.major_nc} Major NC, ${cls.minor_nc} Minor NC, ${cls.ofi + cls.obs} OFI/OBS.`;
   });
   return [
-    heading("1. Executive summary"),
+    heading("1. Executive Summary"),
     ...narrative(data.audit.executiveSummary, "executive summary (purpose, overall result, most serious risks, key recommendations)"),
-    heading("Key figures", 2),
+    heading("Key Figures", 2),
     ...keyFacts.map((t) => new Paragraph({ text: t, bullet: { level: 0 } })),
     para(
       `${majors.length} Major non-conformit${majors.length === 1 ? "y was" : "ies were"} raised` +
@@ -199,10 +199,10 @@ function executiveSummary(data: AuditDataset, findings: FindingRow[]) {
 
 function methodology(data: AuditDataset) {
   return [
-    heading("2. Introduction and methodology"),
+    heading("2. Introduction and Methodology"),
     heading("Scope", 2),
     ...narrative(data.audit.scopeNotes, "scope: posts, ambulances, shifts and services covered"),
-    heading("Central question", 2),
+    heading("Central Question", 2),
     para(data.protocol.centralQuestion ?? "", { italics: true }),
     heading("Method", 2),
     para(
@@ -211,7 +211,7 @@ function methodology(data: AuditDataset) {
         "Evidence came from observation, document and record review, equipment checks and staff interviews. " +
         "Each criterion was marked Yes, No or N/A. Compliance is Yes ÷ (Yes + No); N/A and unanswered criteria are excluded.",
     ),
-    heading("Classification of findings", 2),
+    heading("Classification of Findings", 2),
     table(
       ["Classification", "Risk", "Definition"],
       CLASSIFICATIONS.map((c) => [clsCell(c), riskText(c) || "None", classificationDefinition(c)]),
@@ -234,9 +234,9 @@ function overallResults(data: AuditDataset) {
     };
   });
   return [
-    heading("3. Overall results"),
+    heading("3. Overall Results"),
     table(
-      ["Post", "Answered", "Compliance", "Major NC", "Minor NC", "OFI", "OBS", "Overall status"],
+      ["Post", "Answered", "Compliance", "Major NC", "Minor NC", "OFI", "OBS", "Overall Status"],
       posts.map(({ p, counts, cls }) => [
         { text: p.site.code, bold: true },
         `${counts.total - counts.unanswered}/${counts.total}`,
@@ -245,11 +245,11 @@ function overallResults(data: AuditDataset) {
         cls.minor_nc,
         cls.ofi,
         cls.obs,
-        p.post.overallStatus ? overallStatusLabel(p.post.overallStatus) : "Not yet decided",
+        p.post.overallStatus ? overallStatusLabel(p.post.overallStatus) : "Not Yet Decided",
       ]),
     ),
     spacer(),
-    heading("Compliance by section", 2),
+    heading("Compliance by Section", 2),
     table(
       ["Section", ...posts.map(({ p }) => p.site.code)],
       data.protocol.sections.map((sec) => [
@@ -263,7 +263,7 @@ function overallResults(data: AuditDataset) {
 function themesSection(findings: FindingRow[]) {
   const themes = crossSiteThemes(findings);
   return [
-    heading("4. Cross-site themes"),
+    heading("4. Cross-Site Themes"),
     para(
       "Criteria answered “No” at two or more posts. These point to site-wide gaps that are better fixed once, centrally, than post by post.",
     ),
@@ -285,7 +285,7 @@ function themesSection(findings: FindingRow[]) {
 }
 
 function perSiteFindings(data: AuditDataset, findings: FindingRow[]) {
-  const out: (Paragraph | Table)[] = [heading("5. Findings by post")];
+  const out: (Paragraph | Table)[] = [heading("5. Findings by Post")];
   data.posts.forEach((p, i) => {
     const rows = findings.filter((f) => f.postId === p.post.id);
     const checklist = rows.filter((f) => f.source === "criterion");
@@ -308,7 +308,7 @@ function perSiteFindings(data: AuditDataset, findings: FindingRow[]) {
           .join("; ") || "Visit details not recorded.",
         { italics: true, color: "595959" },
       ),
-      heading("Checklist findings", 3),
+      heading("Checklist Findings", 3),
       checklist.length
         ? table(
             ["Ref", "Finding", "Evidence", "Class.", "Risk"],
@@ -319,7 +319,7 @@ function perSiteFindings(data: AuditDataset, findings: FindingRow[]) {
     );
     if (h1.length) {
       out.push(
-        heading("Findings not covered by a checklist item (H1)", 3),
+        heading("Findings Not Covered by a Checklist Item (H1)", 3),
         table(
           ["Finding", "Reference", "Class.", "Risk"],
           h1.map((f) => [f.finding ?? "", f.detail ?? "", clsCell(f.classification), riskText(f.classification)]),
@@ -329,9 +329,9 @@ function perSiteFindings(data: AuditDataset, findings: FindingRow[]) {
     }
     if (h3.length) {
       out.push(
-        heading("Other issues requiring resolution (H3)", 3),
+        heading("Other Issues Requiring Resolution (H3)", 3),
         table(
-          ["Issue", "Potential consequence", "Interim control", "Class."],
+          ["Issue", "Potential Consequence", "Interim Control", "Class."],
           h3.map((f) => [f.finding ?? "", f.detail ?? "", f.interimControl ?? "", clsCell(f.classification)]),
           [34, 34, 22, 10],
         ),
@@ -348,9 +348,9 @@ function goodPractices(data: AuditDataset) {
       .map((g): CellSpec[] => [p.site.code, g.practice ?? "", g.evidence ?? "", g.replication ?? ""]),
   );
   return [
-    heading("6. Good practices"),
+    heading("6. Good Practices"),
     ...(rows.length
-      ? [table(["Post", "Good practice", "Evidence", "Potential for replication"], rows, [8, 40, 30, 22])]
+      ? [table(["Post", "Good Practice", "Evidence", "Potential for Replication"], rows, [8, 40, 30, 22])]
       : [placeholder("good practices observed (section H2 for each post)")]),
   ];
 }
@@ -366,10 +366,10 @@ function actionPlan(findings: FindingRow[]) {
         compareCodes(a.ref, b.ref),
     );
   return [
-    heading("7. Consolidated corrective action plan"),
+    heading("7. Consolidated Corrective Action Plan"),
     para("Ordered by severity, then by the priority set for each post. Owners and dates left blank still need to be agreed."),
     table(
-      ["Post", "Ref", "Risk", "Corrective action", "Owner", "Target", "Status"],
+      ["Post", "Ref", "Risk", "Corrective Action", "Owner", "Target", "Status"],
       rows.map((f) => [
         f.siteCode,
         f.ref,
@@ -386,21 +386,21 @@ function actionPlan(findings: FindingRow[]) {
 
 function conclusion(data: AuditDataset) {
   const out: (Paragraph | Table)[] = [
-    heading("8. Conclusion and sign-off"),
+    heading("8. Conclusion and Sign-Off"),
     ...narrative(data.audit.conclusion, "overall conclusion answering the central question"),
   ];
   for (const p of data.posts) {
     out.push(
       heading(`${p.site.code}`, 2),
       para(
-        `Overall status: ${p.post.overallStatus ? overallStatusLabel(p.post.overallStatus) : "not yet decided"}`,
+        `Overall Status: ${p.post.overallStatus ? overallStatusLabel(p.post.overallStatus) : "Not Yet Decided"}`,
         { bold: true },
       ),
-      para("Key strengths", { bold: true }),
+      para("Key Strengths", { bold: true }),
       ...narrative(p.post.keyStrengths, `key strengths at ${p.site.code}`),
-      para("Key risks requiring management attention", { bold: true }),
+      para("Key Risks Requiring Management Attention", { bold: true }),
       ...narrative(p.post.keyRisks, `key risks at ${p.site.code}`),
-      para("Overall recommendation", { bold: true }),
+      para("Overall Recommendation", { bold: true }),
       ...narrative(p.post.recommendation, `recommendation for ${p.site.code}`),
       table(
         ["Role", "Name", "Signature", "Date"],
@@ -413,7 +413,7 @@ function conclusion(data: AuditDataset) {
 }
 
 function appendices(data: AuditDataset) {
-  const out: (Paragraph | Table)[] = [heading("Appendices: completed checklists")];
+  const out: (Paragraph | Table)[] = [heading("Appendices: Completed Checklists")];
   data.posts.forEach((p, i) => {
     const byItem = new Map(p.responses.map((r) => [r.itemId, r]));
     out.push(
