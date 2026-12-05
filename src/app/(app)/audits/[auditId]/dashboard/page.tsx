@@ -85,12 +85,12 @@ export default async function DashboardPage({ params }: PageProps<"/audits/[audi
           {findings.length} findings across {summaries.length} posts.
         </p>
         <ButtonLink href={findingsBase} variant="secondary">
-          Browse all findings
+          Browse All Findings
         </ButtonLink>
       </div>
 
       <Panel
-        title="Compliance by section"
+        title="Compliance by Section"
         hint="Yes ÷ (Yes + No) for each section. N/A and unanswered criteria are excluded."
       >
         <div className="-mx-4 overflow-x-auto px-4">
@@ -140,7 +140,7 @@ export default async function DashboardPage({ params }: PageProps<"/audits/[audi
       </Panel>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Panel title="Findings by classification">
+        <Panel title="Findings by Classification">
           <ClassificationChart
             data={summaries.map((s) => ({
               site: s.siteCode,
@@ -151,7 +151,7 @@ export default async function DashboardPage({ params }: PageProps<"/audits/[audi
             }))}
           />
         </Panel>
-        <Panel title="Compliance and completion">
+        <Panel title="Compliance and Completion">
           <ComplianceChart
             data={summaries.map((s) => ({
               site: s.siteCode,
@@ -160,7 +160,7 @@ export default async function DashboardPage({ params }: PageProps<"/audits/[audi
             }))}
           />
         </Panel>
-        <Panel title="Risk profile (all posts)">
+        <Panel title="Risk Profile (All Posts)">
           <RiskChart
             data={[
               { name: "Critical", value: totals.critical, color: "#dc2626" },
@@ -185,7 +185,7 @@ export default async function DashboardPage({ params }: PageProps<"/audits/[audi
                 variant="ghost"
                 className="text-xs"
               >
-                View all
+                View All
               </ButtonLink>
             }
           >
@@ -195,7 +195,7 @@ export default async function DashboardPage({ params }: PageProps<"/audits/[audi
       })}
 
       <Panel
-        title={`Cross-site themes (${themes.length})`}
+        title={`Cross-Site Themes (${themes.length})`}
         hint="Criteria answered “No” at two or more posts. These usually need a site-wide fix rather than a local one."
       >
         {themes.length === 0 ? (

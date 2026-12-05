@@ -38,18 +38,18 @@ export function PostDetailsForm({
   return (
     <Card className="p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-brand-accent">Audit details for this post</h3>
+        <h3 className="text-sm font-semibold text-brand-accent">Audit Details for This Post</h3>
         <SaveIndicator status={status} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Audit date">
+        <Field label="Audit Date">
           <Input
             type="date"
             value={v.auditDate ?? ""}
             onChange={(e) => set({ auditDate: e.target.value || null })}
           />
         </Field>
-        <Field label="Shift / coverage audited">
+        <Field label="Shift / Coverage Audited">
           <Select value={v.shift ?? ""} onChange={(e) => set({ shift: e.target.value || null })}>
             <option value="" />
             {SHIFTS.map((s) => (
@@ -57,7 +57,7 @@ export function PostDetailsForm({
             ))}
           </Select>
         </Field>
-        <Field label="Staff on duty" hint="Person at the post during this visit">
+        <Field label="Staff on Duty" hint="Person at the post during this visit">
           <PersonPicker
             mode="single"
             people={staff}
@@ -65,7 +65,7 @@ export function PostDetailsForm({
             onChange={(staffOnDuty) => set({ staffOnDuty })}
           />
         </Field>
-        <Field label="Ambulance(s) audited" hint="(unit numbers)">
+        <Field label="Ambulance(s) Audited" hint="(unit numbers)">
           <Input
             value={v.ambulanceUnits ?? ""}
             onChange={(e) => set({ ambulanceUnits: e.target.value })}

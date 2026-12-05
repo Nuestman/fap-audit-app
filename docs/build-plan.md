@@ -10,7 +10,7 @@ A hosted web app that runs the First Aid Post and Ambulance audit protocol as se
 - [x] Phase 4: Exports and import (Excel export, Word report draft, Excel workbook import)
 - [x] Phase 5: Deploy (Vercel project linked to GitHub, Neon `main` for production / `dev` for local+preview, trusted domain, env vars). Public landing at `/`; app home at `/audits`. Ongoing: phone/tablet smoke as needed.
 
-**App version:** **1.0.6** (`package.json` / `src/lib/version.ts` / `CHANGELOG.md`). Production URL: https://audit.mineaidhms.com.
+**App version:** **1.1.0** (`package.json` / `src/lib/version.ts` / `CHANGELOG.md`). Production URL: https://audit.mineaidhms.com.
 
 Deviations from the plan:
 
@@ -27,10 +27,12 @@ Deviations from the plan:
 
 ## Current state
 
-- Neon project **fap-audit** (`jolly-sun-18742594`, eu-west-2): branches **`main`** (production) and **`dev`** (local / Vercel preview). Drizzle migrations `0000`–`0005` applied on both (`user_profile`, `staff_on_duty`, `change_event`).
+- Neon project **fap-audit** (`jolly-sun-18742594`, eu-west-2): branches **`main`** (production) and **`dev`** (local / Vercel preview). Drizzle migrations `0000`–`0008` applied on both (`user_profile`, `staff_on_duty`, `change_event`, `mine_access_number`, PIN status values, `pin_reminder`).
 - App repo: https://github.com/Nuestman/fap-audit-app — GitHub **`main`** / **`development`**; production https://audit.mineaidhms.com (Vercel alias https://fap-audit-app.vercel.app).
 - Curated offline workbook tools in-repo: [`tools/workbook/`](../tools/workbook/) (`protocol.md`, `build_workbook.py --empty` → blank **FAP Audit Workbook v1.xlsx**, formula-linked Findings/Actions). Sibling `fap-audit-report` remains optional for filled drafts / ops; do not commit filled workbooks.
-- Directories in Settings: **Auditors** and **FAP staff** (table + dialog CRUD); person pickers for lead/team/owners/staff on duty; `app_config.fap_staff_model` global vs site-assigned.
+- Directories in Settings: **Auditors** and **FAP staff** (table + dialog CRUD, CSV bulk upload). Lead Auditor and First Aid Post / Clinic Lead sign-off names are picked from those directories. `app_config.fap_staff_model` is global vs site-assigned.
+- Chrome (labels, columns, headings, buttons, export headers) uses title case. Protocol criterion text and CSV header tokens stay as written.
+- PIN expiry drives Active / Expired / Unknown. In Progress, Blocked, and Suspended can override that. Reminders go out 21, 14, and 7 days before 31 December via Resend until the expiry date moves past that day. Preview: `/settings/pin-reminders`.
 - Root `Providers` wraps the app with `ConfirmProvider` for on-brand confirm dialogs (no native `alert` / `confirm` / `prompt`).
 - Audit chrome: sticky tab bars only (audit-level and post section tabs); titles/breadcrumbs scroll away. Actions live under each audit after Findings.
 - Public landing at `/`; authenticated shell at `/audits` with profile + user badge (global nav is Audits + Settings).
@@ -44,7 +46,8 @@ Deviations from the plan:
 - **Photos:** Neon Object Storage, uploaded directly from the browser through presigned URLs.
 - **Charts:** Recharts.
 - **Exports and import:** `exceljs` for Excel export and workbook import; `docx` for the Word report.
-- **Hosting:** Vercel, deployed after local testing.
+- **Email:** Resend (`RESEND_API_KEY`, `RESEND_FROM_EMAIL`) for PIN expiry reminders. The daily job is `/api/cron/pin-reminders`, authorized with `CRON_SECRET`.
+- **Hosting:** Vercel, deployed after local testing. Production cron: daily 08:00 UTC (`vercel.json`), which is 08:00 in Ghana.
 
 ## Architecture
 
@@ -92,7 +95,8 @@ flowchart TD
 
 - **`site`:** the posts ODD, STP, KMS and GCS, with name and location. More can be added later.
 - **`auditor`:** directory of auditors (name, organisation, job title, optional email/phone/employee number, active). Names are snapshotted as text onto audits and actions.
-- **`fap_staff`:** directory of FAP staff (same contact fields plus qualification, PIN status/expiry, optional `site_id` assignment, active).
+- **`fap_staff`:** directory of FAP staff (contact fields, qualification, optional mine access number, PIN expiry, PIN status, optional `site_id`, active). PIN status is Active, Expired, or Unknown from the expiry date, unless set to In Progress, Blocked, or Suspended.
+- **`pin_reminder`:** one row per staff member, expiry year, and reminder window (21, 14, or 7 days) so a reminder is not sent twice.
 - **`app_config`:** singleton settings (e.g. `fap_staff_model`: `global` or `site_assigned`).
 - **`audit`:** title (e.g. "Q4 2026 FAP Audit"), period, protocol version, lead auditor, auditors, status (draft, in progress or final), and the report narrative fields (executive summary, scope notes, limitations, conclusion).
 - **`audit_post`:** one per post in each audit. Holds audit date, shift, staff on duty (person at the post during the visit), ambulance units, and the I3 fields: overall status, key strengths, key risks and recommendation.
@@ -138,7 +142,8 @@ flowchart TD
   - Edit the narrative fields.
   - Preview the auto-generated sections.
   - Buttons to export Excel and Word.
-- **`/settings`:** first aid posts; FAP staff model; auditors and FAP staff (table list + add/edit dialog); protocol versions (read-only); allow-list display; about/version.
+- **`/settings`:** first aid posts; FAP staff model; auditors and FAP staff (table, add/edit dialog, CSV upload); PIN reminder preview; protocol versions (read-only); allow-list display; about/version.
+- **`/settings/pin-reminders`:** preview of the 21-, 14-, and 7-day PIN emails.
 - **`/changelog`:** rendered release notes from `CHANGELOG.md`.
 - **`/history`:** append-only **change history** for audit data edits (actor, from/to, source). Linked from the user-menu after Changelog. Per-item **Previous values** dialog on criterion and H1/H3 cards when history exists. Migration `0005_change_event`.
 
@@ -232,7 +237,7 @@ flowchart TD
 - A protocol editor in the app, so the checklist can be changed without code.
 - Roles for several auditors, and auditee access to update their own actions.
 - Offline mode for sites with poor connectivity.
-- Drawn signatures, and email reminders for overdue actions.
+- Drawn signatures, and email reminders for overdue actions (PIN expiry reminders are already sent; see `0008_pin_reminder`).
 
 ## Decisions taken as defaults (change any during review)
 

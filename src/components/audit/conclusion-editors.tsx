@@ -11,6 +11,8 @@ import type { Classification, OverallStatus } from "@/db/schema";
 import { overallStatusLabel } from "@/lib/audit/classification";
 import { useAutosave } from "@/lib/hooks/use-autosave";
 import { ClassificationBadge, RiskBadge } from "./badges";
+import type { PersonOption } from "./person-option";
+import { PersonPicker } from "./person-picker";
 import { SaveIndicator } from "./save-indicator";
 
 type Conclusion = {
@@ -35,15 +37,15 @@ export function ConclusionForm({ auditPostId, initial }: { auditPostId: number; 
   return (
     <Card className="space-y-3 p-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-brand-accent">I3. Overall auditor conclusion</h3>
+        <h3 className="text-sm font-semibold text-brand-accent">I3. Overall Auditor Conclusion</h3>
         <SaveIndicator status={status} />
       </div>
-      <Field label="Overall status">
+      <Field label="Overall Status">
         <Select
           value={v.overallStatus ?? ""}
           onChange={(e) => set({ overallStatus: (e.target.value || null) as OverallStatus | null }, true)}
         >
-          <option value="">Not yet decided</option>
+          <option value="">Not Yet Decided</option>
           {OVERALL.map((o) => (
             <option key={o} value={o}>
               {overallStatusLabel(o)}
@@ -51,13 +53,13 @@ export function ConclusionForm({ auditPostId, initial }: { auditPostId: number; 
           ))}
         </Select>
       </Field>
-      <Field label="Key strengths">
+      <Field label="Key Strengths">
         <Textarea rows={3} value={v.keyStrengths ?? ""} onChange={(e) => set({ keyStrengths: e.target.value })} />
       </Field>
-      <Field label="Key risks requiring management attention">
+      <Field label="Key Risks Requiring Management Attention">
         <Textarea rows={3} value={v.keyRisks ?? ""} onChange={(e) => set({ keyRisks: e.target.value })} />
       </Field>
-      <Field label="Overall recommendation">
+      <Field label="Overall Recommendation">
         <Textarea
           rows={3}
           value={v.recommendation ?? ""}
@@ -107,7 +109,7 @@ function PriorityInput({ action }: { action: PriorityAction }) {
 export function PriorityList({ actions }: { actions: PriorityAction[] }) {
   return (
     <Card className="p-4">
-      <h3 className="text-sm font-semibold text-brand-accent">I2. Priority corrective action plan</h3>
+      <h3 className="text-sm font-semibold text-brand-accent">I2. Priority Corrective Action Plan</h3>
       <p className="mb-3 text-xs text-slate-500">
         Number the actions in order of priority (1 = most urgent). Actions are edited on their findings.
       </p>
@@ -121,7 +123,7 @@ export function PriorityList({ actions }: { actions: PriorityAction[] }) {
                 <th className="pb-1 pr-2 font-medium">Priority</th>
                 <th className="pb-1 pr-2 font-medium">Ref</th>
                 <th className="pb-1 pr-2 font-medium">Finding</th>
-                <th className="pb-1 pr-2 font-medium">Required action</th>
+                <th className="pb-1 pr-2 font-medium">Required Action</th>
                 <th className="pb-1 pr-2 font-medium">Owner</th>
                 <th className="pb-1 font-medium">Target</th>
               </tr>
@@ -155,7 +157,44 @@ export function PriorityList({ actions }: { actions: PriorityAction[] }) {
 
 type SignOffRow = { id: number; role: string; name: string | null; signedDate: string | null };
 
-function SignOffLine({ row }: { row: SignOffRow }) {
+function directoryFor(role: string): "auditor" | "staff" | null {
+  const key = role.trim().toLowerCase().replace(/\s+/g, " ");
+  if (key === "lead auditor") return "auditor";
+  if (
+    key === "first aid post / clinic lead" ||
+    key === "fap/clinic lead" ||
+    key === "fap / clinic lead"
+  ) {
+    return "staff";
+  }
+  return null;
+}
+
+function peopleForRole(role: string, auditors: PersonOption[], staff: PersonOption[]): PersonOption[] | null {
+  const directory = directoryFor(role);
+  switch (directory) {
+    case "auditor":
+      return auditors;
+    case "staff":
+      return staff;
+    case null:
+      return null;
+    default: {
+      const unreachable: never = directory;
+      return unreachable;
+    }
+  }
+}
+
+function SignOffLine({
+  row,
+  auditors,
+  staff,
+}: {
+  row: SignOffRow;
+  auditors: PersonOption[];
+  staff: PersonOption[];
+}) {
   const [v, setV] = useState({ name: row.name, signedDate: row.signedDate });
   const { status, schedule } = useAutosave((d: typeof v) => saveSignOff(row.id, d));
   function set(patch: Partial<typeof v>) {
@@ -163,10 +202,16 @@ function SignOffLine({ row }: { row: SignOffRow }) {
     setV(next);
     schedule(next);
   }
+  const people = peopleForRole(row.role, auditors, staff);
+
   return (
     <div className="grid items-end gap-2 border-t border-slate-100 py-2 sm:grid-cols-[1fr_1fr_10rem_5rem]">
       <span className="text-sm font-medium text-slate-800">{row.role}</span>
-      <Input placeholder="Name" value={v.name ?? ""} onChange={(e) => set({ name: e.target.value })} />
+      {people ? (
+        <PersonPicker mode="single" people={people} value={v.name} onChange={(name) => set({ name })} />
+      ) : (
+        <Input placeholder="Name" value={v.name ?? ""} onChange={(e) => set({ name: e.target.value })} />
+      )}
       <Input
         type="date"
         value={v.signedDate ?? ""}
@@ -177,13 +222,24 @@ function SignOffLine({ row }: { row: SignOffRow }) {
   );
 }
 
-export function SignOffEditor({ rows }: { rows: SignOffRow[] }) {
+export function SignOffEditor({
+  rows,
+  auditors,
+  staff,
+}: {
+  rows: SignOffRow[];
+  auditors: PersonOption[];
+  staff: PersonOption[];
+}) {
   return (
     <Card className="p-4">
-      <h3 className="mb-1 text-sm font-semibold text-brand-accent">I4. Sign-off</h3>
-      <p className="mb-2 text-xs text-slate-500">Typed name and date; signatures go on the printed report.</p>
+      <h3 className="mb-1 text-sm font-semibold text-brand-accent">I4. Sign-Off</h3>
+      <p className="mb-2 text-xs text-slate-500">
+        Lead auditor comes from the auditors directory, and First Aid Post / Clinic Lead from FAP staff.
+        Other roles stay typed names. Signatures go on the printed report.
+      </p>
       {rows.map((r) => (
-        <SignOffLine key={r.id} row={r} />
+        <SignOffLine key={r.id} row={r} auditors={auditors} staff={staff} />
       ))}
     </Card>
   );

@@ -123,7 +123,7 @@ export function CriterionCard({
                 className="inline-flex items-center gap-1 text-xs text-amber-800"
               >
                 <NotebookPen className="size-3" />
-                {showNote ? "Hide" : "Show"} original audit note
+                {showNote ? "Hide" : "Show"} Original Audit Note
               </button>
               {showNote ? (
                 <p className="mt-1 whitespace-pre-line rounded-md bg-amber-50 px-2 py-1.5 text-xs text-amber-900">
@@ -190,7 +190,7 @@ export function CriterionCard({
               onClick={() => setShowFinding(true)}
               className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900"
             >
-              <Plus className="size-3" /> Add finding (e.g. OFI or Observation)
+              <Plus className="size-3" /> Add Finding (e.g. OFI or Observation)
             </button>
           ) : null}
 

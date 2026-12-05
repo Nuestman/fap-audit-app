@@ -5,7 +5,9 @@ import { useActionState, useState, type FormEvent, type ReactNode } from "react"
 import { Badge, Button, Field, Input, Select } from "@/components/ui";
 import { Dialog } from "@/components/ui/dialog";
 import type { PinStatus } from "@/db/schema";
+import { effectivePinStatus, manualPinStatus, pinStatusFromExpiry } from "@/lib/people/pin-status";
 import { createAuditor, createFapStaff, saveAuditor, saveFapStaff, saveFapStaffModel } from "./actions";
+import { BulkPeopleUpload } from "./bulk-upload";
 
 type AuditorState = {
   name: string;
@@ -18,6 +20,7 @@ type AuditorState = {
 };
 
 type StaffState = AuditorState & {
+  mineAccessNumber: string | null;
   qualification: string | null;
   pinStatus: PinStatus;
   pinExpiresOn: string | null;
@@ -33,7 +36,54 @@ const PIN_LABEL: Record<PinStatus, string> = {
   active: "Active",
   expired: "Expired",
   unknown: "Unknown",
+  in_progress: "In Progress",
+  blocked: "Blocked",
+  suspended: "Suspended",
 };
+
+function pinStatusClass(status: PinStatus): string | undefined {
+  switch (status) {
+    case "active":
+      return "bg-emerald-50 text-emerald-700 ring-emerald-200";
+    case "expired":
+      return "bg-red-50 text-red-700 ring-red-200";
+    case "unknown":
+      return undefined;
+    case "in_progress":
+      return "bg-sky-50 text-sky-800 ring-sky-200";
+    case "blocked":
+      return "bg-rose-50 text-rose-800 ring-rose-200";
+    case "suspended":
+      return "bg-amber-50 text-amber-800 ring-amber-200";
+    default: {
+      const unreachable: never = status;
+      return unreachable;
+    }
+  }
+}
+
+function PinStatusBadge({ status }: { status: PinStatus }) {
+  return <Badge className={pinStatusClass(status)}>{PIN_LABEL[status]}</Badge>;
+}
+
+function StatusSelect({
+  value,
+  onChange,
+  name,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  name?: string;
+}) {
+  return (
+    <Select name={name} value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">From Expiry Date</option>
+      <option value="in_progress">In Progress</option>
+      <option value="blocked">Blocked</option>
+      <option value="suspended">Suspended</option>
+    </Select>
+  );
+}
 
 const EMPTY_AUDITOR: AuditorState = {
   name: "",
@@ -47,6 +97,7 @@ const EMPTY_AUDITOR: AuditorState = {
 
 const EMPTY_STAFF: StaffState = {
   ...EMPTY_AUDITOR,
+  mineAccessNumber: null,
   qualification: null,
   pinStatus: "unknown",
   pinExpiresOn: null,
@@ -99,7 +150,7 @@ function SharedFields({
           onChange={(e) => onChange({ organization: e.target.value || null })}
         />
       </Field>
-      <Field label="Job title">
+      <Field label="Job Title">
         <Input
           name="jobTitle"
           value={state.jobTitle ?? ""}
@@ -121,7 +172,7 @@ function SharedFields({
           onChange={(e) => onChange({ phone: e.target.value || null })}
         />
       </Field>
-      <Field label="Employee number">
+      <Field label="Employee Number">
         <Input
           name="employeeNumber"
           value={state.employeeNumber ?? ""}
@@ -134,7 +185,7 @@ function SharedFields({
           checked={state.active}
           onChange={(e) => onChange({ active: e.target.checked })}
         />
-        Active in directory
+        Active in Directory
       </label>
     </>
   );
@@ -206,9 +257,10 @@ export function AuditorsDirectory({ rows }: { rows: AuditorRow[] }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        <BulkPeopleUpload kind="auditors" />
         <Button type="button" onClick={openAdd}>
-          <Plus className="size-4" /> Add auditor
+          <Plus className="size-4" /> Add Auditor
         </Button>
       </div>
       <div className="-mx-4 overflow-x-auto px-4">
@@ -217,7 +269,7 @@ export function AuditorsDirectory({ rows }: { rows: AuditorRow[] }) {
             <tr className="text-left text-xs text-slate-500">
               <th className="pb-1 pr-3 font-medium">Name</th>
               <th className="pb-1 pr-3 font-medium">Organisation</th>
-              <th className="pb-1 pr-3 font-medium">Job title</th>
+              <th className="pb-1 pr-3 font-medium">Job Title</th>
               <th className="pb-1 pr-3 font-medium">Email</th>
               <th className="pb-1 pr-3 text-center font-medium">Active</th>
               <th className="pb-1" />
@@ -227,7 +279,7 @@ export function AuditorsDirectory({ rows }: { rows: AuditorRow[] }) {
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-3 text-sm text-slate-500">
-                  None yet. Use Add auditor to create the first entry.
+                  None yet. Use Add Auditor to create the first entry.
                 </td>
               </tr>
             ) : (
@@ -257,7 +309,7 @@ export function AuditorsDirectory({ rows }: { rows: AuditorRow[] }) {
         </table>
       </div>
 
-      <Modal title={mode === "edit" ? "Edit auditor" : "Add auditor"} open={mode !== "closed"} onClose={close}>
+      <Modal title={mode === "edit" ? "Edit Auditor" : "Add Auditor"} open={mode !== "closed"} onClose={close}>
         {mode === "edit" ? (
           <form onSubmit={onSaveEdit} className="grid gap-3 sm:grid-cols-2">
             <SharedFields state={draft} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} />
@@ -314,7 +366,7 @@ function CreateAuditorForm({
       <Field label="Organisation">
         <Input name="organization" />
       </Field>
-      <Field label="Job title">
+      <Field label="Job Title">
         <Input name="jobTitle" />
       </Field>
       <Field label="Email">
@@ -323,7 +375,7 @@ function CreateAuditorForm({
       <Field label="Phone">
         <Input name="phone" />
       </Field>
-      <Field label="Employee number">
+      <Field label="Employee Number">
         <Input name="employeeNumber" />
       </Field>
       {error ? <p className="text-sm text-red-700 sm:col-span-2">{error}</p> : null}
@@ -332,7 +384,7 @@ function CreateAuditorForm({
           Cancel
         </Button>
         <Button type="submit" disabled={pending}>
-          {pending ? "Adding…" : "Add auditor"}
+          {pending ? "Adding…" : "Add Auditor"}
         </Button>
       </div>
     </form>
@@ -372,9 +424,10 @@ export function FapStaffDirectory({ rows, sites }: { rows: StaffRow[]; sites: Si
       email: row.email,
       phone: row.phone,
       employeeNumber: row.employeeNumber,
+      mineAccessNumber: row.mineAccessNumber,
       qualification: row.qualification,
-      pinStatus: row.pinStatus,
       pinExpiresOn: row.pinExpiresOn,
+      pinStatus: row.pinStatus,
       siteId: row.siteId,
       active: row.active,
     });
@@ -404,6 +457,7 @@ export function FapStaffDirectory({ rows, sites }: { rows: StaffRow[]; sites: Si
       email: row.email,
       phone: row.phone,
       employeeNumber: row.employeeNumber,
+      mineAccessNumber: row.mineAccessNumber,
       qualification: row.qualification,
       pinStatus: row.pinStatus,
       pinExpiresOn: row.pinExpiresOn,
@@ -414,9 +468,10 @@ export function FapStaffDirectory({ rows, sites }: { rows: StaffRow[]; sites: Si
 
   return (
     <div className="space-y-3">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        <BulkPeopleUpload kind="staff" siteCodes={sites.map((site) => site.code)} />
         <Button type="button" onClick={openAdd}>
-          <Plus className="size-4" /> Add FAP staff
+          <Plus className="size-4" /> Add FAP Staff
         </Button>
       </div>
       <div className="-mx-4 overflow-x-auto px-4">
@@ -424,7 +479,8 @@ export function FapStaffDirectory({ rows, sites }: { rows: StaffRow[]; sites: Si
           <thead>
             <tr className="text-left text-xs text-slate-500">
               <th className="pb-1 pr-3 font-medium">Name</th>
-              <th className="pb-1 pr-3 font-medium">Job title</th>
+              <th className="pb-1 pr-3 font-medium">Job Title</th>
+              <th className="pb-1 pr-3 font-medium">Mine Access</th>
               <th className="pb-1 pr-3 font-medium">Qualification</th>
               <th className="pb-1 pr-3 font-medium">PIN</th>
               <th className="pb-1 pr-3 font-medium">FAP</th>
@@ -435,8 +491,8 @@ export function FapStaffDirectory({ rows, sites }: { rows: StaffRow[]; sites: Si
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-3 text-sm text-slate-500">
-                  None yet. Use Add FAP staff to create the first entry.
+                <td colSpan={8} className="py-3 text-sm text-slate-500">
+                  None yet. Use Add FAP Staff to create the first entry.
                 </td>
               </tr>
             ) : (
@@ -444,19 +500,10 @@ export function FapStaffDirectory({ rows, sites }: { rows: StaffRow[]; sites: Si
                 <tr key={row.id} className="border-t border-slate-100 text-sm">
                   <td className="py-2 pr-3 font-medium text-slate-900">{row.name}</td>
                   <td className="py-2 pr-3 text-slate-600">{dash(row.jobTitle)}</td>
+                  <td className="py-2 pr-3 font-mono text-slate-600">{dash(row.mineAccessNumber)}</td>
                   <td className="py-2 pr-3 text-slate-600">{dash(row.qualification)}</td>
                   <td className="py-2 pr-3">
-                    <Badge
-                      className={
-                        row.pinStatus === "active"
-                          ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
-                          : row.pinStatus === "expired"
-                            ? "bg-red-50 text-red-700 ring-red-200"
-                            : undefined
-                      }
-                    >
-                      {PIN_LABEL[row.pinStatus]}
-                    </Badge>
+                    <PinStatusBadge status={effectivePinStatus(row.pinStatus, row.pinExpiresOn)} />
                   </td>
                   <td className="py-2 pr-3 font-mono text-slate-600">{siteCode(row.siteId)}</td>
                   <td className="py-2 pr-3 text-center">
@@ -480,38 +527,47 @@ export function FapStaffDirectory({ rows, sites }: { rows: StaffRow[]; sites: Si
       </div>
 
       <Modal
-        title={mode === "edit" ? "Edit FAP staff" : "Add FAP staff"}
+        title={mode === "edit" ? "Edit FAP Staff" : "Add FAP Staff"}
         open={mode !== "closed"}
         onClose={close}
       >
         {mode === "edit" ? (
           <form onSubmit={onSaveEdit} className="grid gap-3 sm:grid-cols-2">
             <SharedFields state={draft} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} />
+            <Field label="Mine Access Number">
+              <Input
+                value={draft.mineAccessNumber ?? ""}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, mineAccessNumber: e.target.value || null }))
+                }
+              />
+            </Field>
             <Field label="Qualification">
               <Input
                 value={draft.qualification ?? ""}
                 onChange={(e) => setDraft((d) => ({ ...d, qualification: e.target.value || null }))}
               />
             </Field>
-            <Field label="PIN status">
-              <Select
-                value={draft.pinStatus}
-                onChange={(e) =>
-                  setDraft((d) => ({ ...d, pinStatus: e.target.value as PinStatus }))
-                }
-              >
-                {(Object.keys(PIN_LABEL) as PinStatus[]).map((k) => (
-                  <option key={k} value={k}>
-                    {PIN_LABEL[k]}
-                  </option>
-                ))}
-              </Select>
+            <Field label="PIN Expires" hint="Active through this date, expired after it.">
+              <div className="flex items-center gap-2">
+                <Input
+                  className="min-w-0 flex-1"
+                  type="date"
+                  value={draft.pinExpiresOn ?? ""}
+                  onChange={(e) => setDraft((d) => ({ ...d, pinExpiresOn: e.target.value || null }))}
+                />
+                <PinStatusBadge status={pinStatusFromExpiry(draft.pinExpiresOn)} />
+              </div>
             </Field>
-            <Field label="PIN expires">
-              <Input
-                type="date"
-                value={draft.pinExpiresOn ?? ""}
-                onChange={(e) => setDraft((d) => ({ ...d, pinExpiresOn: e.target.value || null }))}
+            <Field label="Status" hint="Overrides the date when set.">
+              <StatusSelect
+                value={manualPinStatus(draft.pinStatus) ?? ""}
+                onChange={(value) =>
+                  setDraft((d) => ({
+                    ...d,
+                    pinStatus: manualPinStatus(value) ?? pinStatusFromExpiry(d.pinExpiresOn),
+                  }))
+                }
               />
             </Field>
             <Field label="Assigned FAP">
@@ -588,6 +644,8 @@ function CreateFapStaffForm({
   sites: SiteOpt[];
   onCancel: () => void;
 }) {
+  const [pinExpiresOn, setPinExpiresOn] = useState("");
+  const [pinStatus, setPinStatus] = useState("");
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-2">
       <Field label="Name">
@@ -596,7 +654,7 @@ function CreateFapStaffForm({
       <Field label="Organisation">
         <Input name="organization" />
       </Field>
-      <Field label="Job title">
+      <Field label="Job Title">
         <Input name="jobTitle" />
       </Field>
       <Field label="Email">
@@ -605,23 +663,29 @@ function CreateFapStaffForm({
       <Field label="Phone">
         <Input name="phone" />
       </Field>
-      <Field label="Employee number">
+      <Field label="Employee Number">
         <Input name="employeeNumber" />
+      </Field>
+      <Field label="Mine Access Number">
+        <Input name="mineAccessNumber" />
       </Field>
       <Field label="Qualification">
         <Input name="qualification" />
       </Field>
-      <Field label="PIN status">
-        <Select name="pinStatus" defaultValue="unknown">
-          {(Object.keys(PIN_LABEL) as PinStatus[]).map((k) => (
-            <option key={k} value={k}>
-              {PIN_LABEL[k]}
-            </option>
-          ))}
-        </Select>
+      <Field label="PIN Expires" hint="Active through this date, expired after it.">
+        <div className="flex items-center gap-2">
+          <Input
+            className="min-w-0 flex-1"
+            name="pinExpiresOn"
+            type="date"
+            value={pinExpiresOn}
+            onChange={(e) => setPinExpiresOn(e.target.value)}
+          />
+          <PinStatusBadge status={pinStatusFromExpiry(pinExpiresOn || null)} />
+        </div>
       </Field>
-      <Field label="PIN expires">
-        <Input name="pinExpiresOn" type="date" />
+      <Field label="Status" hint="Overrides the date when set.">
+        <StatusSelect name="pinStatus" value={pinStatus} onChange={setPinStatus} />
       </Field>
       <Field label="Assigned FAP">
         <Select name="siteId" defaultValue="">
@@ -639,7 +703,7 @@ function CreateFapStaffForm({
           Cancel
         </Button>
         <Button type="submit" disabled={pending}>
-          {pending ? "Adding…" : "Add FAP staff"}
+          {pending ? "Adding…" : "Add FAP Staff"}
         </Button>
       </div>
     </form>
@@ -683,7 +747,7 @@ export function StaffModelPicker({ initial }: { initial: "global" | "site_assign
           className="mt-1"
         />
         <span>
-          <span className="font-medium">Site-assigned</span> — staff on duty and post action
+          <span className="font-medium">Site-Assigned</span> — staff on duty and post action
           owners only offer staff assigned to that FAP (plus unassigned)
         </span>
       </label>

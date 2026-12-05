@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function LandingPage() {
   const user = await getSessionUser();
   const primaryHref = user ? "/audits" : "/auth/sign-in";
-  const primaryLabel = user ? "Open audits" : "Sign in";
+  const primaryLabel = user ? "Open Audits" : "Sign In";
 
   return (
     <div className="flex min-h-screen flex-col font-sans">
@@ -42,7 +42,7 @@ export default async function LandingPage() {
         <section className="mx-auto grid min-h-[calc(100svh-3.5rem)] max-w-6xl lg:grid-cols-2">
           <div className="flex flex-col justify-center gap-6 px-4 py-12 sm:px-6 lg:py-16">
             <h1 className="landing-fade-in text-3xl font-semibold tracking-tight text-balance text-brand sm:text-4xl lg:text-5xl">
-              Audit every first aid post with clarity
+              Audit Every First Aid Post with Clarity
             </h1>
             <p className="landing-fade-in landing-delay-1 max-w-md text-base leading-relaxed text-slate-600 sm:text-lg">
               Run structured FAP and ambulance audits, track findings and corrective actions, and
@@ -60,7 +60,7 @@ export default async function LandingPage() {
                   href="/auth/sign-up"
                   className="inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-sm font-medium text-slate-900 ring-1 ring-inset ring-slate-300 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
                 >
-                  Create account
+                  Create Account
                 </Link>
               ) : null}
             </div>
@@ -79,7 +79,7 @@ export default async function LandingPage() {
         <section className="border-t border-slate-200 bg-white px-4 py-16 sm:px-6">
           <div className="mx-auto max-w-3xl">
             <h2 className="text-2xl font-semibold tracking-tight text-brand sm:text-3xl">
-              Built for the audit visit
+              Built for the Audit Visit
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
               Capture what you see at the post, classify findings once, and keep corrective actions
@@ -88,11 +88,11 @@ export default async function LandingPage() {
             <ul className="mt-10 divide-y divide-slate-200 border-y border-slate-200">
               {[
                 {
-                  title: "Protocol checklist",
+                  title: "Protocol Checklist",
                   body: "Sections A–I with autosave, evidence notes, and photo capture at the post.",
                 },
                 {
-                  title: "Actions that stick",
+                  title: "Actions That Stick",
                   body: "Owners, due dates, and close-out evidence across every first aid post.",
                 },
                 {

@@ -12,7 +12,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   return (
     <form action={formAction} className="space-y-4">
       {mode === "sign-up" ? (
-        <Field label="Full name">
+        <Field label="Full Name">
           <Input name="name" required autoComplete="name" />
         </Field>
       ) : null}
@@ -32,21 +32,21 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>
       ) : null}
       <Button type="submit" disabled={pending} className="w-full">
-        {pending ? "Please wait…" : mode === "sign-in" ? "Sign in" : "Create account"}
+        {pending ? "Please Wait…" : mode === "sign-in" ? "Sign In" : "Create Account"}
       </Button>
       <p className="text-center text-sm text-slate-600">
         {mode === "sign-in" ? (
           <>
             No account yet?{" "}
             <Link href="/auth/sign-up" className="font-medium text-brand underline">
-              Create one
+              Create One
             </Link>
           </>
         ) : (
           <>
             Already registered?{" "}
             <Link href="/auth/sign-in" className="font-medium text-slate-900 underline">
-              Sign in
+              Sign In
             </Link>
           </>
         )}

@@ -67,7 +67,7 @@ export function PhotoStrip({
 
   async function remove(id: number) {
     const ok = await confirm({
-      title: "Delete this photo?",
+      title: "Delete This Photo?",
       description: "This cannot be undone.",
       confirmLabel: "Delete",
       danger: true,
@@ -94,7 +94,7 @@ export function PhotoStrip({
               type="button"
               onClick={() => remove(p.id)}
               className="absolute -right-1.5 -top-1.5 rounded-full bg-white p-0.5 text-slate-600 shadow ring-1 ring-slate-300 hover:text-red-700"
-              aria-label="Delete photo"
+              aria-label="Delete Photo"
             >
               <X className="size-3" />
             </button>

@@ -134,7 +134,7 @@ export function UserMenu({ name, email, hasAvatar }: UserMenuProps) {
               onClick={() => setOpen(false)}
             >
               <History className="size-4 text-slate-500" />
-              Change history
+              Change History
             </Link>
           </div>
           <div className="border-t border-slate-100 p-1.5">
@@ -145,7 +145,7 @@ export function UserMenu({ name, email, hasAvatar }: UserMenuProps) {
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-red-700 hover:bg-red-50"
               >
                 <LogOut className="size-4" />
-                Sign out
+                Sign Out
               </button>
             </form>
           </div>

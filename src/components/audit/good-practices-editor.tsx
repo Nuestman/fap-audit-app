@@ -31,16 +31,16 @@ function PracticeCard({ data, index, onDelete }: { data: Practice; index: number
   }
 
   const fields: { key: keyof Omit<Practice, "id">; label: string }[] = [
-    { key: "practice", label: "Good practice" },
-    { key: "evidence", label: "Evidence / example" },
-    { key: "value", label: "Why it is valuable" },
-    { key: "replication", label: "Potential for replication" },
+    { key: "practice", label: "Good Practice" },
+    { key: "evidence", label: "Evidence / Example" },
+    { key: "value", label: "Why It Is Valuable" },
+    { key: "replication", label: "Potential for Replication" },
   ];
 
   return (
     <Card className="space-y-3 p-4">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-900">Good practice {index + 1}</span>
+        <span className="text-sm font-semibold text-slate-900">Good Practice {index + 1}</span>
         <div className="flex items-center gap-2">
           <SaveIndicator status={status} />
           <button
@@ -75,7 +75,7 @@ export function GoodPracticesEditor({ auditPostId, initial }: { auditPostId: num
 
   async function remove(id: number) {
     const ok = await confirm({
-      title: "Delete this good practice?",
+      title: "Delete This Good Practice?",
       description: "This cannot be undone.",
       confirmLabel: "Delete",
       danger: true,
@@ -92,7 +92,7 @@ export function GoodPracticesEditor({ auditPostId, initial }: { auditPostId: num
         <PracticeCard key={p.id} data={p} index={i} onDelete={() => remove(p.id)} />
       ))}
       <Button variant="secondary" onClick={add}>
-        <Plus className="size-4" /> Add good practice
+        <Plus className="size-4" /> Add Good Practice
       </Button>
     </div>
   );

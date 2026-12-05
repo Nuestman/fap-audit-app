@@ -16,7 +16,7 @@ export default async function NewAuditPage() {
     <>
       <PageHeader
         breadcrumb={<Link href="/audits">Audits</Link>}
-        title="New audit"
+        title="New Audit"
         description="Creates a checklist for each selected post using the chosen protocol version."
       />
       <NewAuditForm

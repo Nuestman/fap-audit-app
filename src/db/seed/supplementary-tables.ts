@@ -4,11 +4,11 @@ export const SUPPLEMENTARY_TABLES: SupplementaryTableSeed[] = [
   {
     sectionCode: "A",
     code: "A2",
-    title: "Audit evidence sources",
-    rowHeader: "Evidence source",
+    title: "Audit Evidence Sources",
+    rowHeader: "Evidence Source",
     columns: [
       { key: "reviewed", label: "Reviewed?", type: "yesno" },
-      { key: "comments", label: "Comments / reference", type: "text" },
+      { key: "comments", label: "Comments / Reference", type: "text" },
     ],
     rows: [
       "Policies / SOPs",
@@ -26,11 +26,11 @@ export const SUPPLEMENTARY_TABLES: SupplementaryTableSeed[] = [
   {
     sectionCode: "B",
     code: "B2",
-    title: "Activity data to review",
+    title: "Activity Data to Review",
     rowHeader: "Indicator",
     columns: [
-      { key: "previous", label: "Previous 3 months", type: "number" },
-      { key: "current", label: "Current 3 months", type: "number" },
+      { key: "previous", label: "Previous 3 Months", type: "number" },
+      { key: "current", label: "Current 3 Months", type: "number" },
       { key: "comment", label: "Comment", type: "text" },
     ],
     rows: [
@@ -48,25 +48,25 @@ export const SUPPLEMENTARY_TABLES: SupplementaryTableSeed[] = [
   {
     sectionCode: "D",
     code: "D2",
-    title: "Response-time audit",
-    rowHeader: "Event / case",
+    title: "Response-Time Audit",
+    rowHeader: "Event / Case",
     columns: [
-      { key: "callReceived", label: "Call received", type: "time" },
-      { key: "teamArrival", label: "Team/ambulance arrival", type: "time" },
-      { key: "departScene", label: "Departure scene", type: "time" },
-      { key: "hospitalArrival", label: "Hospital arrival", type: "time" },
-      { key: "handover", label: "Handover complete", type: "time" },
+      { key: "callReceived", label: "Call Received", type: "time" },
+      { key: "teamArrival", label: "Team/Ambulance Arrival", type: "time" },
+      { key: "departScene", label: "Departure Scene", type: "time" },
+      { key: "hospitalArrival", label: "Hospital Arrival", type: "time" },
+      { key: "handover", label: "Handover Complete", type: "time" },
     ],
     rows: ["Case 1", "Case 2", "Case 3", "Drill"],
   },
   {
     sectionCode: "E",
     code: "E2",
-    title: "Sample records reviewed",
-    rowHeader: "Record type",
+    title: "Sample Records Reviewed",
+    rowHeader: "Record Type",
     columns: [
-      { key: "sampleSize", label: "Sample size", type: "number" },
-      { key: "issues", label: "Issues noted", type: "text" },
+      { key: "sampleSize", label: "Sample Size", type: "number" },
+      { key: "issues", label: "Issues Noted", type: "text" },
     ],
     rows: [
       "First-aid presentations",
@@ -80,7 +80,7 @@ export const SUPPLEMENTARY_TABLES: SupplementaryTableSeed[] = [
   {
     sectionCode: "G",
     code: "G2",
-    title: "Ambulance daily readiness spot-checks",
+    title: "Ambulance Daily Readiness Spot-Checks",
     rowHeader: "Check",
     columns: [
       { key: "result", label: "Result", type: "oknotna" },

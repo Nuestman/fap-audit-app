@@ -22,7 +22,7 @@ type Details = {
 
 const STATUS_LABEL: Record<AuditStatus, string> = {
   draft: "Draft",
-  in_progress: "In progress",
+  in_progress: "In Progress",
   final: "Final",
 };
 
@@ -52,7 +52,7 @@ export function AuditDetailsForm({
   return (
     <Card className="p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-brand-accent">Audit details</h2>
+        <h2 className="text-sm font-semibold text-brand-accent">Audit Details</h2>
         <SaveIndicator status={status} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -71,21 +71,21 @@ export function AuditDetailsForm({
             ))}
           </Select>
         </Field>
-        <Field label="Start date">
+        <Field label="Start Date">
           <Input
             type="date"
             value={v.startDate ?? ""}
             onChange={(e) => set({ startDate: e.target.value || null })}
           />
         </Field>
-        <Field label="End date">
+        <Field label="End Date">
           <Input
             type="date"
             value={v.endDate ?? ""}
             onChange={(e) => set({ endDate: e.target.value || null })}
           />
         </Field>
-        <Field label="Lead auditor">
+        <Field label="Lead Auditor">
           <PersonPicker
             mode="single"
             people={auditors}
@@ -93,7 +93,7 @@ export function AuditDetailsForm({
             onChange={(leadAuditor) => set({ leadAuditor })}
           />
         </Field>
-        <Field label="Audit team" className="sm:col-span-2 lg:col-span-3">
+        <Field label="Audit Team" className="sm:col-span-2 lg:col-span-3">
           <PersonPicker
             mode="multi"
             people={auditors}

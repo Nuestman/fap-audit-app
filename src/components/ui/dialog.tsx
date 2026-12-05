@@ -46,7 +46,7 @@ export function Dialog({
       <button
         type="button"
         className="absolute inset-0 bg-slate-900/40"
-        aria-label="Close dialog"
+        aria-label="Close Dialog"
         onClick={closeOnBackdrop ? onClose : undefined}
         tabIndex={closeOnBackdrop ? 0 : -1}
       />

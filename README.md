@@ -2,7 +2,7 @@
 
 Web app for running the First Aid Post & Ambulance audit protocol: public landing, section forms, dashboard, action tracker, Excel/Word export, workbook import, and staff directories.
 
-**Version:** **1.0.6** — see the app footer, [`package.json`](package.json), and [`CHANGELOG.md`](CHANGELOG.md).
+**Version:** **1.1.0** — see the app footer, [`package.json`](package.json), and [`CHANGELOG.md`](CHANGELOG.md).
 
 **Production:** https://audit.mineaidhms.com (also https://fap-audit-app.vercel.app)
 
@@ -22,6 +22,8 @@ Web app for running the First Aid Post & Ambulance audit protocol: public landin
    - `NEON_AUTH_BASE_URL` — Auth base URL for that branch
    - `NEON_AUTH_COOKIE_SECRET`
    - `ALLOWED_EMAILS` — comma-separated emails allowed to sign up
+   - `RESEND_API_KEY` and `RESEND_FROM_EMAIL` — PIN expiry reminders (Resend)
+   - `CRON_SECRET` — authorizes the daily reminder job at `/api/cron/pin-reminders`. Set the same value on Vercel production.
 
 3. Install and migrate:
 
@@ -41,7 +43,7 @@ Web app for running the First Aid Post & Ambulance audit protocol: public landin
 | `main` | Production (Vercel production) |
 | `dev` | Local + Vercel preview |
 
-Migrations: `0000_init` … `0005_change_event` (people directories, profile, staff-on-duty rename, append-only change history). Apply with `npm run db:migrate` against the target `DATABASE_URL`.
+Migrations: `0000_init` … `0008_pin_reminder` (people directories, profile, staff-on-duty rename, change history, mine access number, PIN status values, PIN reminder log). Apply with `npm run db:migrate` against the target `DATABASE_URL`. `0000`–`0008` are applied on Neon **dev** and **main**.
 
 Neon Auth **trusted domains** on production must include every browser origin that serves the app (e.g. `https://fap-audit-app.vercel.app` and `https://audit.mineaidhms.com`). Missing origins show as “invalid origin”, not CORS.
 
